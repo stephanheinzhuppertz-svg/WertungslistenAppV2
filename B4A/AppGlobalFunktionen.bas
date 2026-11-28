@@ -29,6 +29,17 @@ Sub Process_Globals
 	Public URLVERANSTALTUNGEN As String
 	Public URLTEILNEHMER As String
 	Public URLERGEBNISSE As String
+	
+	' --------------------------------------------------
+	' Farben
+	' --------------------------------------------------
+	Public COLORSCHWARZ As Int = 0xFF000000
+	Public COLORGREEN As Int = 0xFF16AA16
+	Public COLORBLUE As Int = 0xFF3333FF
+	Public COLORORANGE As Int = 0xFFFFCC99
+	Public COLORGREY As Int = 0xFF888888
+	Public COLORWEISS As Int = 0xFFFFFFFF
+
 
 End Sub
 

@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,ExecuteHttp,801,0,Settings,pruefeDBVerein,408,4,Settings,setzeVeranstaltung,402,0,Settings,HandleGotText,829,6,Settings,CLVVeranstaltungen_ItemClick,1385,0,Settings,ladeVeranstaltungen,275,0,Settings,holeVeranstaltungen,273,0,Settings,HideKeyboard,1363,0,Settings,TestVeranstaltungsliste,1485,0,Settings,ZeigeVeranstaltungenCLV,1385,3
+NavigationStack=Settings,pruefeDBVerein,400,0,Settings,pruefeInhalt,565,0,Settings,setzeTeilnehmer,649,0,Settings,dprDatum_Click,992,0,Settings,tbxTeilnehmer_TextChanged,1304,0,Settings,UpdateLayout,1560,0,AppGlobalFunktionen,Process_Globals,34,6,Settings,CreateTeilnehmerRow,1521,1,Settings,ZeigeTeilnehmer,1423,0,Settings,CreateVeranstaltungRow,1496,0
 SelectedBuild=0
 VisibleModules=5,1

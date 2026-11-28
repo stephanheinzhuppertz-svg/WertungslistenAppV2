@@ -15,29 +15,26 @@ Sub Class_Globals
 	' --------------------------------------------------
 	' Statusdaten
 	' --------------------------------------------------
-	Public DBDATENTYP As String = ""
-	Public DOCHANGE As Boolean = False
+	Private DBDATENTYP As String = ""
+	Private DOCHANGE As Boolean = False
 
-	Public VERANSTALTUNGEN As Map
-	Public TEILNEHMER As List
+	Private VERANSTALTUNGEN As Map
+	Private TEILNEHMER As List
 
 	' --------------------------------------------------
 	' Veranstaltungsverwaltung
 	' --------------------------------------------------
-	Public WEBVIEWVERANSTALTUNGEN As List
+	Private WEBVIEWVERANSTALTUNGEN As List
 
-	Public VERANSTALTUNG_ID As String = "v0"
-	Public WEBVIEWVERANSTALTUNG_ID As String = "v0"
-	Public VERANSTALTUNG_NEU_ID As String = "v1"
+	Private VERANSTALTUNG_ID As String = "v0"
+	Private WEBVIEWVERANSTALTUNG_ID As String = "v0"
+	Private VERANSTALTUNG_NEU_ID As String = "v1"
 
-	Public TEILNEHMER_ID As String = "t0"
-	Public TEILNEHMER_NEU_ID As String = "t1"
-
-	' --------------------------------------------------
-	' Farben
-	' --------------------------------------------------
-	Public COLORGREEN As Int = 0xFF16AA16
-	Public COLORBLUE As Int = 0xFF3333FF
+	Private TEILNEHMER_ID As String = "t0"
+	Private TEILNEHMER_NEU_ID As String = "t1"
+	
+	Private VERANSTALTUNGSINDEX As Map
+	Private TEILNEHMERINDEX As Map
 
 	' --------------------------------------------------
 	' UI-Komponenten
@@ -101,7 +98,10 @@ Public Sub Initialize
 	Log("Settings-Initialize")
 
 	VERANSTALTUNGEN.Initialize
+	VERANSTALTUNGSINDEX.Initialize
+
 	TEILNEHMER.Initialize
+	TEILNEHMERINDEX.Initialize
 
 	UHRZEIT.Initialize("Uhrzeit", 300000)
 
@@ -136,9 +136,6 @@ Private Sub B4XPage_Appear
 	Log("Settings-B4XPage_Appear")
 
 	VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0")
-
-    COLORBLUE = lblVeranstaltung.TextColor
-    COLORGREEN = lblVerein.TextColor
 
     disableVSTNG
     disableTLN
@@ -192,18 +189,18 @@ Private Sub disableVSTNG
 	Log("Settings-disableVSTNG")
 
 	dprDatum.Enabled = False
-	dprDatum.TextColor = 0xFF888888
+	dprDatum.TextColor = AppGlobalFunktionen.COLORGREY
 
 	btnVerstgDelete.Enabled = False
-	btnVerstgDelete.TextColor = 0xFF888888
+	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREY
 
 	btnVerstgSpeichern.Enabled = False
-	btnVerstgSpeichern.TextColor = 0xFF888888
+	btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
 	tbxVeranstaltung.Enabled = False
 	tbxAnzahl.Enabled = False
 
-	btnAuswahl.TextColor = 0xFF888888
+	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 End Sub
 
@@ -212,18 +209,18 @@ Private Sub enableVSTNG
 	'Aktiviert die Bearbeitung einer Veranstaltung.
 
 	dprDatum.Enabled = True
-	dprDatum.TextColor = COLORGREEN
+	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
 	btnVerstgDelete.Enabled = True
-	btnVerstgDelete.TextColor = COLORGREEN
+	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
 
 	btnVerstgSpeichern.Enabled = False
-	btnVerstgSpeichern.TextColor = 0xFF888888
+	btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
 	tbxVeranstaltung.Enabled = True
 	tbxAnzahl.Enabled = True
 
-	btnAuswahl.TextColor = 0xFF888888
+	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 End Sub
 
@@ -237,8 +234,8 @@ Private Sub disableTLN
 
 	tbxTeilnehmer.Enabled = False
 
-	btnTLNDelete.TextColor = 0xFF888888
-	btnTLNSpeichern.TextColor = 0xFF888888
+	btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREY
+	btnTLNSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
 End Sub
 
@@ -251,8 +248,8 @@ Private Sub enableTLN
 
 	tbxTeilnehmer.Enabled = True
 
-	btnTLNDelete.TextColor = COLORGREEN
-	btnTLNSpeichern.TextColor = 0xFF888888
+	btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREEN
+	btnTLNSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
 End Sub
 
@@ -285,7 +282,7 @@ Private Sub ladeVeranstaltungen
 	'ermittelt die nächste freie Veranstaltungs-ID.
 
 	dprDatum.Enabled = True
-	dprDatum.TextColor = COLORGREEN
+	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
 	dprDatum.Text = FormatDateCustom(DateTime.Now, "dd.MM.yyyy")
 
@@ -302,8 +299,7 @@ Private Sub ladeVeranstaltungen
 		WEBVIEWVERANSTALTUNG_ID = "v0"
 		VERANSTALTUNG_NEU_ID = "v1"
 
-		WEBVIEWVERANSTALTUNGEN.AddAll( _
-            Array As Object("Veranstaltungs_ID", "v0"))
+		WEBVIEWVERANSTALTUNGEN.AddAll(Array As Object("Veranstaltungs_ID", "v0"))
 
 		setzeVeranstaltung("v0")
 
@@ -378,7 +374,7 @@ Private Sub setzeVeranstaltung(vid As String)
 	If veranstaltung.GetDefault("Status", "offen") = "offen" Then
 
 		dprDatum.Enabled = True
-		dprDatum.TextColor = COLORGREEN
+		dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
 		tbxVeranstaltung.Enabled = True
 		tbxAnzahl.Enabled = True
@@ -392,17 +388,17 @@ Private Sub setzeVeranstaltung(vid As String)
 	End If
 
 	btnVerstgDelete.Enabled = True
-	btnVerstgDelete.TextColor = COLORGREEN
+	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
 
 	If vid <> "v0" Then
 
 		btnAuswahl.Enabled = True
-		btnAuswahl.TextColor = COLORBLUE
+		btnAuswahl.TextColor = AppGlobalFunktionen.COLORBLUE
 
 	Else
 
 		btnAuswahl.Enabled = False
-		btnAuswahl.TextColor = 0xFF888888
+		btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 	End If
 
@@ -569,10 +565,10 @@ Private Sub pruefeInhalt
     'gegebenenfalls die Speichern-Funktion.
 
     btnVerstgSpeichern.Enabled = False
-    btnVerstgSpeichern.TextColor = 0xFF888888
+	btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
     btnAuswahl.Enabled = False
-    btnAuswahl.TextColor = 0xFF888888
+	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
     If tbxVeranstaltung.Text.Trim <> "" Then
 
@@ -583,7 +579,7 @@ Private Sub pruefeInhalt
             If anzahlplaetze > 0 Then
 
                 btnVerstgSpeichern.Enabled = True
-                btnVerstgSpeichern.TextColor = COLORGREEN
+				btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
 
             End If
 
@@ -596,6 +592,7 @@ End Sub
 Private Sub holeTLN
 
 	'Lädt die Teilnehmerliste des aktuell ausgewählten Vereins.
+	Log("holeTLN")
 
 	DBDATENTYP = "Teilnehmer"
 	AKTUELLEWEBURL = AppGlobalFunktionen.URLTEILNEHMER & ".json?auth=" & AppGlobalFunktionen.GetIdToken
@@ -607,9 +604,11 @@ Private Sub ladeTeilnehmer(response As String)
 
 	'Bereitet die Teilnehmerdaten für die Anzeige vor und
 	'ermittelt die nächste freie Teilnehmer-ID.
+	Log("ladeTeilnehmer")
 
 	TEILNEHMER.Initialize
 
+	Log("response: " & response)
 	If response <> "" And response <> "null" Then
 
 		Dim jp As JSONParser
@@ -620,22 +619,14 @@ Private Sub ladeTeilnehmer(response As String)
 		For Each key As String In teilnehmerliste.Keys
 
 			Dim newid As Int = key.Replace("t", "") + 1
-			Dim aktuellemaxid As Int = _
-                TEILNEHMER_NEU_ID.Replace("t", "")
+			Dim aktuellemaxid As Int = TEILNEHMER_NEU_ID.Replace("t", "")
 
 			If newid > aktuellemaxid Then
 				TEILNEHMER_NEU_ID = "t" & newid
 			End If
 
-			Dim teilnehmerdatensatz As Map = _
-                teilnehmerliste.Get(key)
-
-			TEILNEHMER.AddAll( _
-                Array As Object( _
-                teilnehmerdatensatz.GetDefault( _
-                "Name", _
-                "unbenannt"), _
-                key))
+			Dim teilnehmerdatensatz As Map = teilnehmerliste.Get(key)
+			TEILNEHMER.AddAll(Array As Object(teilnehmerdatensatz.GetDefault("Name", "unbenannt"), key))
 
 		Next
 
@@ -643,7 +634,7 @@ Private Sub ladeTeilnehmer(response As String)
 
 	End If
 
-	ZeigeTeilnehmerCLV
+	ZeigeTeilnehmer
 
 End Sub
 
@@ -662,7 +653,7 @@ Private Sub setzeTeilnehmer(tid As String)
 
 		enableTLN
 
-		btnTLNDelete.TextColor = 0xFF888888
+		btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREY
 		btnTLNDelete.Enabled = False
 
 	Else
@@ -833,7 +824,7 @@ Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent 
 			End If
 
 			pruefeDBVerein
-			ZeigeVeranstaltungenCLV
+			ZeigeVeranstaltungen
 
 			DBDATENTYP = ""
 			holeTLN
@@ -998,14 +989,14 @@ Private Sub dprDatum_Click
 				If anzahlplaetze > 0 Then
 
 					btnVerstgSpeichern.Enabled = True
-					btnVerstgSpeichern.TextColor = COLORGREEN
+					btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
 
 				End If
 
 				btnVerstgDelete.Enabled = False
-				btnVerstgDelete.TextColor = 0xFF888888
+				btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREY
 
-				btnAuswahl.TextColor = 0xFF888888
+				btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 			End If
 
@@ -1302,17 +1293,17 @@ Private Sub tbxTeilnehmer_TextChanged(Old As String, New As String)
 	tbxTeilnehmer.Text = sb.ToString
 
 	btnTLNDelete.Enabled = False
-	btnTLNDelete.TextColor = 0xFF888888
+	btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREY
 
 	If tbxTeilnehmer.Text.Length >= 3 Then
 
 		btnTLNSpeichern.Enabled = True
-		btnTLNSpeichern.TextColor = COLORGREEN
+		btnTLNSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
 
 	Else
 
 		btnTLNSpeichern.Enabled = False
-		btnTLNSpeichern.TextColor = 0xFF888888
+		btnTLNSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
 	End If
 
@@ -1373,14 +1364,13 @@ Private Sub HideKeyboard
 
 End Sub
 
-Private Sub ZeigeVeranstaltungenCLV
+Private Sub ZeigeVeranstaltungen
 
 	'Erzeugt die Anzeige der Veranstaltungsliste.
-	Log("ZeigeVeranstaltungenCLV")
-
-	'Erzeugt die Anzeige der Veranstaltungsliste.
+	Log("ZeigeVeranstaltungen")
 
 	lstVeranstaltungen.Clear
+	VERANSTALTUNGSINDEX.Clear
 
 	Dim panel As B4XView
 	panel = CreateVeranstaltungRow("Datum", "Bezeichnung")
@@ -1390,12 +1380,12 @@ Private Sub ZeigeVeranstaltungenCLV
 	Dim pnlrow As Panel = panel.GetView(0)
 	Dim lblDatum As Label = pnlrow.GetView(0)
 
-	lblDatum.Color = COLORGREEN
+	lblDatum.Color = AppGlobalFunktionen.COLORGREEN
 	lblDatum.TextColor = 0xFFFFFFFF
 	lblDatum.Typeface = Typeface.DEFAULT_BOLD
 
 	Dim lblVeranstaltung As Label = pnlrow.GetView(1)
-	lblVeranstaltung.Color = COLORGREEN
+	lblVeranstaltung.Color = AppGlobalFunktionen.COLORGREEN
 	lblVeranstaltung.TextColor = 0xFFFFFFFF
 	lblVeranstaltung.Gravity =   Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
 	lblVeranstaltung.Padding =   Array As Int(5dip, 5dip, 5dip, 5dip)
@@ -1407,7 +1397,12 @@ Private Sub ZeigeVeranstaltungenCLV
 		Dim datum As String = veranstaltung.GetDefault("Datum", "")
 		Dim name As String =  veranstaltung.GetDefault("Name", "")
 		lstVeranstaltungen.Add(CreateVeranstaltungRow(datum, name), key)
+		VERANSTALTUNGSINDEX.Put(key, lstVeranstaltungen.Size - 1)
 	Next
+	
+	If VERANSTALTUNG_ID <> "v0" Then
+		lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
+	End If
 
 End Sub
 
@@ -1421,25 +1416,46 @@ Private Sub CLVVeranstaltungen_ItemClick(Index As Int, Value As Object)
 
 End Sub
 
-Private Sub ZeigeTeilnehmerCLV
+Private Sub ZeigeTeilnehmer
 
 	'Erzeugt die Anzeige der Teilnehmerliste.
+	Log("ZeigeTeilnehmer")
+	Log(TEILNEHMER)
 
 	lstTeilnehmer.Clear
+	TEILNEHMERINDEX.Clear
+	
+	Dim panel As B4XView
+	panel = CreateTeilnehmerRow("Name, Vorname")
+	lstTeilnehmer.Add(panel, 0)
 
-	For i = 0 To TEILNEHMER.Size - 1 Step 2
+	Dim pnlrow As Panel = panel.GetView(0)
 
-		If i + 1 < TEILNEHMER.Size Then
+	Dim lblName As Label = pnlrow.GetView(0)
+	lblName.Color = AppGlobalFunktionen.COLORGREEN
+	lblName.TextColor = AppGlobalFunktionen.COLORWEISS
+	lblName.Typeface = Typeface.DEFAULT_BOLD
+	
+	panel = CreateTeilnehmerRow("< neuer Teilnehmer >")
+	lstTeilnehmer.Add(panel, "t0")
+	TEILNEHMERINDEX.Put("t0", lstTeilnehmer.Size - 1)
+	
+	Dim row As Panel = panel.GetView(0)
+	Dim lblteilnehmer As Label = row.GetView(0)
+	lblteilnehmer.TextColor = AppGlobalFunktionen.COLORBLUE
+	lblteilnehmer.Typeface = Typeface.CreateNew(Typeface.DEFAULT, Typeface.STYLE_BOLD_ITALIC)
 
-			'lstTeilnehmer.AddSingleLine2( _
-			'    TEILNEHMER.Get(i), _
-			'    TEILNEHMER.Get(i + 1))
-
-		End If
-
+	For i = 0 To TEILNEHMER.Size - 2 Step 2
+		Dim name As String = TEILNEHMER.Get(i)
+		Dim id As String = TEILNEHMER.Get(i + 1)
+		lstTeilnehmer.Add(CreateTeilnehmerRow(name), id)
+		TEILNEHMERINDEX.Put(id, lstTeilnehmer.Size - 1)
 	Next
+	
+	lstViewTeilnehmer_markiereZeile(TEILNEHMER_ID)
 
 End Sub
+
 
 Private Sub CLVTeilnehmer_ItemClick(Index As Int, Value As Object)
 
@@ -1459,85 +1475,6 @@ Private Sub lstVeranstaltungen_ItemClick(Position As Int, Value As Object)
 	WEBVIEWVERANSTALTUNG_ID = Value
 
 	setzeVeranstaltung(WEBVIEWVERANSTALTUNG_ID)
-
-End Sub
-
-Private Sub TestVeranstaltungsliste
-
-	'Erzeugt Testdaten für die Darstellung der
-	'Veranstaltungs- und Teilnehmerlisten.
-
-	lstVeranstaltungen.Clear
-
-	Dim panel As B4XView
-
-	panel = CreateVeranstaltungRow("Datum", "Bezeichnung")
-
-	lstVeranstaltungen.Add(panel, 1)
-
-	Dim pnlrow As Panel = panel.GetView(0)
-
-	Dim lblDatum As Label = pnlrow.GetView(0)
-
-	lblDatum.Color = COLORGREEN
-	lblDatum.TextColor = 0xFFFFFFFF
-	lblDatum.Typeface = Typeface.DEFAULT_BOLD
-
-	Dim lblVeranstaltung As Label = pnlrow.GetView(1)
-
-	lblVeranstaltung.Color = COLORGREEN
-	lblVeranstaltung.TextColor = 0xFFFFFFFF
-	lblVeranstaltung.Gravity = _
-        Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
-
-	lblVeranstaltung.Padding = _
-        Array As Int(5dip, 5dip, 5dip, 5dip)
-
-	lblVeranstaltung.Typeface = Typeface.DEFAULT_BOLD
-
-	For i = 2 To 9
-
-		lstVeranstaltungen.Add( _
-            CreateVeranstaltungRow( _
-            $"0${i}.05.2026"$, _
-            $"Veranstaltung ${i - 1}"$), _
-            i)
-
-	Next
-
-	lstTeilnehmer.Clear
-
-	Dim anzahlteilnehmer As Int = 10
-
-	panel = CreateTeilnehmerRow( _
-        "Teilnehmer (" & anzahlteilnehmer & ")")
-
-	lstTeilnehmer.Add(panel, 1)
-
-	pnlrow = panel.GetView(0)
-
-	Dim lblteilnehmer As Label = pnlrow.GetView(0)
-
-	lblteilnehmer.Color = COLORGREEN
-	lblteilnehmer.TextColor = 0xFFFFFFFF
-	lblteilnehmer.Typeface = Typeface.DEFAULT_BOLD
-
-	lblteilnehmer.Gravity = _
-        Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
-
-	For i = 2 To anzahlteilnehmer - 1
-
-		lstTeilnehmer.Add( _
-            CreateTeilnehmerRow( _
-            $"Name Vorname ${i - 1}"$), _
-            i)
-
-	Next
-
-	UpdateLayout
-
-	lstViewVeranstaltung_markiereZeile(2)
-	lstViewTeilnehmer_markiereZeile(2)
 
 End Sub
 
@@ -1568,7 +1505,7 @@ Private Sub CreateVeranstaltungRow(Datum As String, Name As String) As B4XView
 	Dim lblDatum As Label = row.GetView(0)
 
 	lblDatum.Typeface = Typeface.DEFAULT
-	lblDatum.TextColor = 0xFF000000
+	lblDatum.TextColor = AppGlobalFunktionen.COLORSCHWARZ
 	lblDatum.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
 
 	Dim lblVeranstaltung As Label = row.GetView(1)
@@ -1580,7 +1517,7 @@ Private Sub CreateVeranstaltungRow(Datum As String, Name As String) As B4XView
         Gravity.LEFT + Gravity.CENTER_VERTICAL
 
 	lblVeranstaltung.Typeface = Typeface.DEFAULT
-	lblVeranstaltung.TextColor = 0xFF000000
+	lblVeranstaltung.TextColor = AppGlobalFunktionen.COLORSCHWARZ
 	lblVeranstaltung.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
 
 	Return panel
@@ -1614,7 +1551,7 @@ Private Sub CreateTeilnehmerRow(Name As String) As B4XView
 	Dim lblteilnehmer As Label = row.GetView(0)
 
 	lblteilnehmer.Typeface = Typeface.DEFAULT
-	lblteilnehmer.TextColor = 0xFF000000
+	lblteilnehmer.TextColor = AppGlobalFunktionen.COLORSCHWARZ
 	lblteilnehmer.Padding = _
         Array As Int(5dip, 5dip, 5dip, 5dip)
 
@@ -1648,78 +1585,52 @@ Private Sub UpdateLayout
         lstVeranstaltungen.AsView.Height + _
         5dip
 
-	Dim verschiebung As Int = _
-        neueroberrand - pnlTeilnehmer.Top
+	Dim verschiebung As Int = neueroberrand - pnlTeilnehmer.Top
 
 	pnlTeilnehmer.Top = neueroberrand
 
-	lstTeilnehmer.AsView.Top = _
-        lstTeilnehmer.AsView.Top + verschiebung
+	lstTeilnehmer.AsView.Top = lstTeilnehmer.AsView.Top + verschiebung
 
-	Dim teilnehmerhoehe As Int = _
-        lstTeilnehmer.sv.ScrollViewContentHeight
-
-	teilnehmerhoehe = _
-        Max( _
-        teilnehmerhoehe, _
-        DEFAULTTEILNEHMERLISTENHOEHE)
+	Dim teilnehmerhoehe As Int = lstTeilnehmer.sv.ScrollViewContentHeight
+	teilnehmerhoehe = Max(teilnehmerhoehe, DEFAULTTEILNEHMERLISTENHOEHE)
 
 	lstTeilnehmer.AsView.Height = teilnehmerhoehe
+	lstTeilnehmer.Base_Resize(lstTeilnehmer.AsView.Width, teilnehmerhoehe)
 
-	lstTeilnehmer.Base_Resize( _
-        lstTeilnehmer.AsView.Width, _
-        teilnehmerhoehe)
-
-	svMain.Panel.Height = _
-        lstTeilnehmer.AsView.Top + _
-        lstTeilnehmer.AsView.Height + _
-        20dip
+	svMain.Panel.Height = lstTeilnehmer.AsView.Top + lstTeilnehmer.AsView.Height + 20dip
 
 End Sub
 
-Private Sub lstViewVeranstaltung_markiereZeile(Zeile As Int)
+Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 
 	'Markiert eine Zeile in der Veranstaltungsliste.
 
-	Dim index As Int = Zeile - 1
-
+	Log("VstngID: " & VstngID)
+	Dim index As Int = VERANSTALTUNGSINDEX.Get(VstngID)
 	If index < 0 Or index >= lstVeranstaltungen.Size Then Return
 
-	Dim panelzeile As B4XView = _
-        lstVeranstaltungen.GetPanel(index)
+	Dim panelzeile As B4XView = lstVeranstaltungen.GetPanel(index)
+	Dim basispanel As B4XView = panelzeile.GetView(0)
 
-	Dim basispanel As B4XView = _
-        panelzeile.GetView(0)
+	Dim lblDatum As Label =  basispanel.GetView(0)
+	lblDatum.Color = AppGlobalFunktionen.COLORORANGE
 
-	Dim lblDatum As Label = _
-        basispanel.GetView(0)
-
-	lblDatum.Color = 0xFFFFCC99
-
-	Dim lblVeranstaltung As Label = _
-        basispanel.GetView(1)
-
-	lblVeranstaltung.Color = 0xFFFFCC99
+	Dim lblVeranstaltung As Label = basispanel.GetView(1)
+	lblVeranstaltung.Color = AppGlobalFunktionen.COLORORANGE
 
 End Sub
 
-Private Sub lstViewTeilnehmer_markiereZeile(Zeile As Int)
+Private Sub lstViewTeilnehmer_markiereZeile(TeilnehmerID As String)
 
 	'Markiert eine Zeile in der Teilnehmerliste.
 
-	Dim index As Int = Zeile - 1
-
+	Dim index As Int = TEILNEHMERINDEX.Get(TeilnehmerID)
 	If index < 0 Or index >= lstTeilnehmer.Size Then Return
 
-	Dim panelzeile As B4XView = _
-        lstTeilnehmer.GetPanel(index)
+	Dim panelzeile As B4XView = lstTeilnehmer.GetPanel(index)
+	Dim basispanel As B4XView = panelzeile.GetView(0)
 
-	Dim basispanel As B4XView = _
-        panelzeile.GetView(0)
-
-	Dim lblteilnehmer As Label = _
-        basispanel.GetView(0)
-
-	lblteilnehmer.Color = 0xFFFFCC99
+	Dim lblteilnehmer As Label = basispanel.GetView(0)
+	lblteilnehmer.Color = AppGlobalFunktionen.COLORORANGE
 
 End Sub
