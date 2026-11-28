@@ -13,19 +13,11 @@ Sub Class_Globals
 	Private xui As XUI
 
 	' --------------------------------------------------
-	' Datenquellen
-	' --------------------------------------------------
-	Public URLVERANSTALTUNGEN As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Veranstaltungen"
-	Public URLTEILNEHMER As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Teilnehmer"
-	Public URLERGEBNISSE As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Ergebnisse"
-
-	' --------------------------------------------------
 	' Statusdaten
 	' --------------------------------------------------
 	Public DBDATENTYP As String = ""
 	Public DOCHANGE As Boolean = False
 
-	Public STATUS As Map
 	Public VERANSTALTUNGEN As Map
 	Public TEILNEHMER As List
 
@@ -85,9 +77,6 @@ Sub Class_Globals
 	' --------------------------------------------------
 	' Lokale Datenhaltung
 	' --------------------------------------------------
-	Private DBVEREIN As Map
-	Private DBDATEINAME As String = "DBVerein.dat"
-
 	Private AKTUELLEWEBURL As String = ""
 
 	' --------------------------------------------------
@@ -108,13 +97,11 @@ End Sub
 Public Sub Initialize
 
 	'Initialisiert die Datenstrukturen und Standardwerte der Settings-Seite.
+
 	Log("Settings-Initialize")
 
-	STATUS.Initialize
 	VERANSTALTUNGEN.Initialize
 	TEILNEHMER.Initialize
-
-	LoadTinyDB
 
 	UHRZEIT.Initialize("Uhrzeit", 300000)
 
@@ -148,7 +135,7 @@ Private Sub B4XPage_Appear
     'des Settings-Screens wieder her.
 	Log("Settings-B4XPage_Appear")
 
-    VERANSTALTUNG_ID = DBGet("VeranstaltungID", "v0")
+	VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0")
 
     COLORBLUE = lblVeranstaltung.TextColor
     COLORGREEN = lblVerein.TextColor
@@ -157,22 +144,21 @@ Private Sub B4XPage_Appear
     disableTLN
 
     setzeHeaderfromDB
-    changeURL
+	AppGlobalFunktionen.AktualisiereUrls
 
     If VERANSTALTUNG_ID = "v0" Then
-        DBPut("VeranstaltungDatum", "")
+		AppGlobalFunktionen.DBPut("VeranstaltungDatum", "")
     End If
 
-'	Log("STATUS = " & STATUS)
-'	Log("TOKEN = " & STATUS.GetDefault("idToken", ""))
-'    If STATUS.GetDefault("idToken", "") = "" Then
-'        CloseSettings
-'        Return
-'    End If
-'
-'    holeVeranstaltungen
-'
-'    startTimer
+	Log("TOKEN = " & AppGlobalFunktionen.GetIdToken)
+	If AppGlobalFunktionen.GetIdToken = "" Then
+        CloseSettings
+        Return
+    End If
+
+    holeVeranstaltungen
+
+    startTimer
 
 End Sub
 
@@ -183,8 +169,6 @@ Private Sub B4XPage_CloseRequest As ResumableSub
 	Log("Settings-B4XPage_CloseRequest")
 
 	UHRZEIT.Enabled = False
-
-	B4XPages.MainPage.STATUS = STATUS
 
 	Return True
 
@@ -197,7 +181,6 @@ Private Sub CloseSettings
 	Log("Settings-CloseSettings")
 
 	UHRZEIT.Enabled = False
-	B4XPages.MainPage.STATUS = STATUS
 	B4XPages.ClosePage(Me)
 
 End Sub
@@ -279,30 +262,9 @@ Private Sub setzeHeaderfromDB
 	'Veranstaltungsdaten in den Kopfbereich der Seite.
 	Log("Settings-setzeHeaderfromDB")
 
-	lblVerein.Text = DBGet("Bezeichnung", "- nicht gesetzt -")
-	lblVeranstaltung.Text = DBGet("VeranstaltungName", "- nicht gesetzt -")
-	lblDatum.Text = DBGet("VeranstaltungDatum", "- nicht gesetzt -")
-
-End Sub
-
-Private Sub changeURL
-
-	'Erzeugt die Firebase-URLs des aktuell ausgewählten Vereins.
-	Log("Settings-changeURL")
-
-	Dim vereinsid As String = DBGet("VereinsID", "[...]")
-
-	URLVERANSTALTUNGEN = _
-        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
-        vereinsid & "/Veranstaltungen"
-
-	URLTEILNEHMER = _
-        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
-        vereinsid & "/Teilnehmer"
-
-	URLERGEBNISSE = _
-        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
-        vereinsid & "/Ergebnisse"
+	lblVerein.Text = AppGlobalFunktionen.DBGet("Bezeichnung", "- nicht gesetzt -")
+	lblVeranstaltung.Text = AppGlobalFunktionen.DBGet("VeranstaltungName", "- nicht gesetzt -")
+	lblDatum.Text = AppGlobalFunktionen.DBGet("VeranstaltungDatum", "- nicht gesetzt -")
 
 End Sub
 
@@ -312,12 +274,7 @@ Private Sub holeVeranstaltungen
 	Log("Settings-holeVeranstaltungen")
 
     DBDATENTYP = "Veranstaltungen"
-
-    AKTUELLEWEBURL = _
-        URLVERANSTALTUNGEN & _
-        ".json?auth=" & _
-        STATUS.GetDefault("idToken", "")
-
+	AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 	ExecuteHttp("GET", AKTUELLEWEBURL, "")
 
 End Sub
@@ -455,9 +412,10 @@ Private Sub pruefeDBVerein
 
     'Prüft, ob die zuletzt gespeicherte Veranstaltung
     'im Vereinsbestand vorhanden ist.
+	Log("pruefeDBVerein")
 
     Dim veranstaltunghandenvorhanden As Boolean = False
-    Dim gespeicherteid As String = DBGet("VeranstaltungID", "v0")
+	Dim gespeicherteid As String = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0")
 
     If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.Size > 0 Then
 
@@ -482,7 +440,7 @@ Private Sub pruefeDBVerein
         VERANSTALTUNG_ID = "v0"
         VERANSTALTUNG_NEU_ID = "v1"
 
-		DBPut("VeranstaltungID", "v0")
+		AppGlobalFunktionen.DBPut("VeranstaltungID", "v0")
 
 	End If
 
@@ -508,11 +466,7 @@ Private Sub saveVSTNG
         "Teilnehmerzahl": tbxAnzahl.Text, _
         "Status": "offen")
 
-	AKTUELLEWEBURL = _
-        URLVERANSTALTUNGEN & "/" & _
-        dbkey & _
-        ".json?auth=" & _
-        STATUS.GetDefault("idToken", "")
+	AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & dbkey & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 
 	DBDATENTYP = "addVSTNG"
 
@@ -537,10 +491,10 @@ Private Sub saveDBvstng
 	lblVeranstaltung.Text = tbxVeranstaltung.Text
 	lblDatum.Text = dprDatum.Text
 
-	DBPut("VeranstaltungID", VERANSTALTUNG_ID)
-	DBPut("VeranstaltungName", tbxVeranstaltung.Text)
-	DBPut("VeranstaltungDatum", dprDatum.Text)
-	DBPut("VeranstaltungAnzahl", tbxAnzahl.Text)
+	AppGlobalFunktionen.DBPut("VeranstaltungID", VERANSTALTUNG_ID)
+	AppGlobalFunktionen.DBPut("VeranstaltungName", tbxVeranstaltung.Text)
+	AppGlobalFunktionen.DBPut("VeranstaltungDatum", dprDatum.Text)
+	AppGlobalFunktionen.DBPut("VeranstaltungAnzahl", tbxAnzahl.Text)
 
 End Sub
 
@@ -551,27 +505,13 @@ Private Sub delWertungsliste(vid As String)
 	disableVSTNG
 
 	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
-
 		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(vid)
-
-		Dim datumstr As String = _
-            veranstaltung.GetDefault("Datum", "00.00.0000")
-
+		Dim datumstr As String = veranstaltung.GetDefault("Datum", "00.00.0000")
 		Dim datumspl() As String = Regex.Split("\.", datumstr)
 
 		If datumspl.Length >= 3 Then
-
 			DBDATENTYP = "delErgebnis"
-
-			AKTUELLEWEBURL = _
-                URLERGEBNISSE & _
-                "/e" & _
-                datumspl(2) & _
-                datumspl(1) & _
-                datumspl(0) & _
-                ".json?auth=" & _
-                STATUS.GetDefault("idToken", "")
-
+			AKTUELLEWEBURL = AppGlobalFunktionen.URLERGEBNISSE & "/e" & datumspl(2) & datumspl(1) & datumspl(0) & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 			ExecuteHttp("DELETE", AKTUELLEWEBURL, "")
 
 		End If
@@ -610,11 +550,7 @@ Private Sub delVeranstaltung(vid As String)
 
 		DBDATENTYP = "delVeranstaltung"
 
-		AKTUELLEWEBURL = _
-            URLVERANSTALTUNGEN & "/" & _
-            vid & _
-            ".json?auth=" & _
-            STATUS.GetDefault("idToken", "")
+		AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & vid & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 
 		ExecuteHttp( _
             "DELETE", _
@@ -662,12 +598,7 @@ Private Sub holeTLN
 	'Lädt die Teilnehmerliste des aktuell ausgewählten Vereins.
 
 	DBDATENTYP = "Teilnehmer"
-
-	AKTUELLEWEBURL = _
-        URLTEILNEHMER & _
-        ".json?auth=" & _
-        STATUS.GetDefault("idToken", "")
-
+	AKTUELLEWEBURL = AppGlobalFunktionen.URLTEILNEHMER & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 	ExecuteHttp("GET", AKTUELLEWEBURL, "")
 
 End Sub
@@ -787,15 +718,9 @@ Private Sub saveTLN
 
 	Else
 
-		Dim teilnehmerdaten As Map = _
-            CreateMap("Name": teilnehmername)
+		Dim teilnehmerdaten As Map = CreateMap("Name": teilnehmername)
 
-		AKTUELLEWEBURL = _
-            URLTEILNEHMER & "/" & _
-            dbkey & _
-            ".json?auth=" & _
-            STATUS.GetDefault("idToken", "")
-
+		AKTUELLEWEBURL = AppGlobalFunktionen.URLTEILNEHMER & "/" & dbkey & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 		DBDATENTYP = "addTLN"
 
 		Dim jg As JSONGenerator
@@ -816,15 +741,8 @@ Private Sub delTLN(tid As String)
 	disableTLN
 
 	ToastMessageShow("Der Teilnehmer wird gelöscht!", False)
-
 	DBDATENTYP = "delTeilnehmer"
-
-	AKTUELLEWEBURL = _
-        URLTEILNEHMER & "/" & _
-        tid & _
-        ".json?auth=" & _
-        STATUS.GetDefault("idToken", "")
-
+	AKTUELLEWEBURL = AppGlobalFunktionen.URLTEILNEHMER & "/" & tid & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 	ExecuteHttp("DELETE", AKTUELLEWEBURL, "")
 
 	enableTLN
@@ -893,19 +811,20 @@ End Sub
 Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent As String)
 
 	'Verarbeitet die Antworten der Datenbankabfragen.
+	Log("HandleGotText")
 
 	Dim jp As JSONParser
 
+	Log("datentyp: " & datentyp)
 	Select datentyp
-
 		Case "Teilnehmer"
-
+            Log("Teilnehmer")
 			DBDATENTYP = ""
-
 			ladeTeilnehmer(responsecontent)
 
 		Case "Veranstaltungen"
-
+			Log("Veranstaltungen")
+			Log("responsecontent: " & responsecontent)
 			If responsecontent = "null" Or responsecontent = "" Then
 				VERANSTALTUNGEN.Initialize
 			Else
@@ -917,56 +836,43 @@ Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent 
 			ZeigeVeranstaltungenCLV
 
 			DBDATENTYP = ""
-
 			holeTLN
 
 		Case "addVSTNG"
-
+			Log("addVSTNG")
 			DBDATENTYP = ""
-
 			holeVeranstaltungen
 
 		Case "addTLN"
-
+			Log("addTLN")
 			DBDATENTYP = ""
-
 			holeTLN
 
 		Case "delTeilnehmer"
-
+			Log("delTeilnehmer")
 			DBDATENTYP = ""
-
 			TEILNEHMER_ID = "t0"
-
 			holeTLN
 
 		Case "delVeranstaltung"
-
+			Log("delVeranstaltung")
 			DBDATENTYP = ""
 
-			If WEBVIEWVERANSTALTUNG_ID = _
-                DBGet("VeranstaltungID", "v0") Then
-
+			If WEBVIEWVERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0") Then
 				VERANSTALTUNG_ID = "v0"
 				WEBVIEWVERANSTALTUNG_ID = "v0"
-
-				DBPut("VeranstaltungID", "v0")
-
+				AppGlobalFunktionen.DBPut("VeranstaltungID", "v0")
 			End If
 
 			holeVeranstaltungen
 
 		Case "delErgebnis"
-
+			Log("delErgebnis")
 			DBDATENTYP = ""
-
 			delVeranstaltung(WEBVIEWVERANSTALTUNG_ID)
 
 		Case Else
-
-			MsgboxAsync( _
-                "(" & DBDATENTYP & ")" & requrl, _
-                "Da stimmt etwas nicht!")
+			MsgboxAsync("(" & DBDATENTYP & ")" & requrl, "Da stimmt etwas nicht!")
 
 	End Select
 
@@ -977,7 +883,7 @@ Private Sub setzeOffline
     'Schaltet die Anwendung nach einem Verbindungsfehler
     'in den Offline-Modus.
 
-    STATUS.Put("ProgOffline", True)
+	AppGlobalFunktionen.SetProgOffline(True)
 
     Msgbox2Async( _
         "Die Datenbank ist nicht mehr erreichbar. Das Programm arbeitet nun offline. Es ist jetzt nur die zuletzt verwendete Wertungsliste verfügbar. Änderungen in den Einstellungen können nicht übernommen werden.", _
@@ -1044,8 +950,7 @@ Private Sub dprDatum_Click
 
 		btnAuswahl.TextColor = 0xFF888888
 
-		If dprDatum.Text <> _
-            DBGet("VeranstaltungDatum", "") Then
+		If dprDatum.Text <> AppGlobalFunktionen.DBGet("VeranstaltungDatum", "") Then
 
 			Dim neu As Boolean = True
 
@@ -1468,96 +1373,41 @@ Private Sub HideKeyboard
 
 End Sub
 
-Private Sub LoadTinyDB
-
-	'Lädt die lokal gespeicherten Vereinsdaten.
-
-	If File.Exists(File.DirInternal, DBDATEINAME) Then
-		DBVEREIN = File.ReadMap(File.DirInternal, DBDATEINAME)
-	Else
-		DBVEREIN.Initialize
-	End If
-
-End Sub
-
-Private Sub DBPut(Key As String, Value As Object)
-
-	'Speichert einen Wert im lokalen Datenbestand.
-	Log("Settings-DBPut")
-
-	If Value Is Map Then
-
-		Dim jg As JSONGenerator
-		jg.Initialize(Value)
-
-		DBVEREIN.Put( _
-            Key, _
-            "JSON_MAP:" & jg.ToString)
-
-	Else If Value Is List Then
-
-		Dim jg As JSONGenerator
-		jg.Initialize2(Value)
-
-		DBVEREIN.Put( _
-            Key, _
-            "JSON_LIST:" & jg.ToString)
-
-	Else
-
-		DBVEREIN.Put(Key, Value)
-
-	End If
-
-	File.WriteMap( _
-        File.DirInternal, _
-        DBDATEINAME, _
-        DBVEREIN)
-
-End Sub
-
-Private Sub DBGet(Key As String, DefaultValue As Object) As Object
-
-	'Liest einen Wert aus dem lokalen Datenbestand.
-	Log("Settings-DBGet")
-
-	If DBVEREIN.ContainsKey(Key) = False Then
-		Return DefaultValue
-	End If
-
-	Dim value As String = DBVEREIN.Get(Key)
-
-	If value.StartsWith("JSON_MAP:") Then
-
-		Dim jp As JSONParser
-
-		jp.Initialize(value.SubString(9))
-
-		Return jp.NextObject
-
-	Else If value.StartsWith("JSON_LIST:") Then
-
-		Dim jp As JSONParser
-
-		jp.Initialize(value.SubString(10))
-
-		Return jp.NextArray
-
-	End If
-
-	Return value
-
-End Sub
-
 Private Sub ZeigeVeranstaltungenCLV
 
-    'Erzeugt die Anzeige der Veranstaltungsliste.
+	'Erzeugt die Anzeige der Veranstaltungsliste.
+	Log("ZeigeVeranstaltungenCLV")
 
-    lstVeranstaltungen.Clear
+	'Erzeugt die Anzeige der Veranstaltungsliste.
 
-    For Each key As String In VERANSTALTUNGEN.Keys
+	lstVeranstaltungen.Clear
 
-    Next
+	Dim panel As B4XView
+	panel = CreateVeranstaltungRow("Datum", "Bezeichnung")
+
+	lstVeranstaltungen.Add(panel, 0)
+
+	Dim pnlrow As Panel = panel.GetView(0)
+	Dim lblDatum As Label = pnlrow.GetView(0)
+
+	lblDatum.Color = COLORGREEN
+	lblDatum.TextColor = 0xFFFFFFFF
+	lblDatum.Typeface = Typeface.DEFAULT_BOLD
+
+	Dim lblVeranstaltung As Label = pnlrow.GetView(1)
+	lblVeranstaltung.Color = COLORGREEN
+	lblVeranstaltung.TextColor = 0xFFFFFFFF
+	lblVeranstaltung.Gravity =   Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
+	lblVeranstaltung.Padding =   Array As Int(5dip, 5dip, 5dip, 5dip)
+	lblVeranstaltung.Typeface =  Typeface.DEFAULT_BOLD
+	
+	Log("Anzahl Veranstaltungen: " & VERANSTALTUNGEN.Size)
+	For Each key As String In VERANSTALTUNGEN.Keys
+		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(key)
+		Dim datum As String = veranstaltung.GetDefault("Datum", "")
+		Dim name As String =  veranstaltung.GetDefault("Name", "")
+		lstVeranstaltungen.Add(CreateVeranstaltungRow(datum, name), key)
+	Next
 
 End Sub
 

@@ -1,0 +1,203 @@
+﻿B4A=true
+Group=WertungslistenAppV2
+ModulesStructureVersion=1
+Type=StaticCode
+Version=14.2
+@EndOfDesignText@
+'------------------------------------------------------------------------------
+' AppGlobalFunktionen
+'
+' Zentrale Funktionen und Zustandsdaten der Anwendung.
+'
+' Dieses Modul enthält alle global genutzten Daten und
+' Funktionen, die von mehreren Screens verwendet werden.
+'
+' Der Zugriff auf die lokale Datenbank erfolgt ausschließlich
+' über dieses Modul.
+'------------------------------------------------------------------------------
+
+Sub Process_Globals
+
+	Private DBDATEINAME As String = "DBVerein.dat"
+	Private DBVEREIN As Map
+	
+	Private MIDTOKEN As String = ""
+	Private MREFRESHTOKEN As String = ""
+	Private MPROGOFFLINE As Boolean = False
+	Private MINITIALISIERT As Boolean = False
+	
+	Public URLVERANSTALTUNGEN As String
+	Public URLTEILNEHMER As String
+	Public URLERGEBNISSE As String
+
+End Sub
+
+Private Sub Initialisieren
+
+	'Initialisiert die globale Datenverwaltung.
+	'Die Initialisierung erfolgt nur einmal.
+
+	If MINITIALISIERT Then Return
+	LoadTinyDB
+	MINITIALISIERT = True
+
+End Sub
+
+Private Sub LoadTinyDB
+
+	'Lädt die lokale Datenbank.
+
+	If File.Exists(File.DirInternal, DBDATEINAME) Then
+		DBVEREIN = File.ReadMap(File.DirInternal, DBDATEINAME)
+	Else
+		DBVEREIN.Initialize
+	End If
+
+End Sub
+
+Public Sub DBGet(Key As String, DefaultValue As Object) As Object
+
+	'Liest einen Wert aus der lokalen Datenbank.
+
+	Initialisieren
+
+	If DBVEREIN.ContainsKey(Key) = False Then Return DefaultValue
+
+	Dim value As Object = DBVEREIN.Get(Key)
+
+	If value Is String Then
+		Dim text As String = value
+
+		If text.StartsWith("JSON_MAP:") Then
+			Dim jp As JSONParser
+			jp.Initialize(text.SubString(9))
+			Return jp.NextObject
+
+		Else If text.StartsWith("JSON_LIST:") Then
+			Dim jp As JSONParser
+			jp.Initialize(text.SubString(10))
+			Return jp.NextArray
+
+		End If
+	End If
+
+	Return value
+
+End Sub
+
+Public Sub DBPut(Key As String, Value As Object)
+
+	'Speichert einen Wert in der lokalen Datenbank.
+
+	Initialisieren
+
+	If Value Is Map Then
+		Dim jg As JSONGenerator
+		jg.Initialize(Value)
+		DBVEREIN.Put(Key, "JSON_MAP:" & jg.ToString)
+
+	Else If Value Is List Then
+		Dim jg As JSONGenerator
+		jg.Initialize2(Value)
+		DBVEREIN.Put(Key, "JSON_LIST:" & jg.ToString)
+
+	Else
+		DBVEREIN.Put(Key, Value)
+
+	End If
+
+	File.WriteMap(File.DirInternal, DBDATEINAME, DBVEREIN)
+
+End Sub
+
+Public Sub GetIdToken As String
+
+	'Liefert das aktuelle Firebase-ID-Token.
+
+	Initialisieren
+
+	If MIDTOKEN = "" Then
+		MIDTOKEN = DBGet("idToken", "")
+	End If
+
+	Return MIDTOKEN
+
+End Sub
+
+Public Sub SetIdToken(Value As String)
+
+	'Speichert das aktuelle Firebase-ID-Token.
+
+	Initialisieren
+	MIDTOKEN = Value
+	DBPut("idToken", MIDTOKEN)
+
+End Sub
+
+Public Sub GetRefreshToken As String
+
+	'Liefert das aktuelle Firebase-Refresh-Token.
+
+	Initialisieren
+
+	If MREFRESHTOKEN = "" Then
+		MREFRESHTOKEN = DBGet("refreshToken", "")
+	End If
+
+	Return MREFRESHTOKEN
+
+End Sub
+
+Public Sub SetRefreshToken(Value As String)
+
+	'Speichert das aktuelle Firebase-Refresh-Token.
+
+	Initialisieren
+	MREFRESHTOKEN = Value
+	DBPut("refreshToken", MREFRESHTOKEN)
+
+End Sub
+
+Public Sub GetProgOffline As Boolean
+
+	'Liefert den aktuellen Offline-Status.
+
+	Initialisieren
+	Return DBGet("ProgOffline", False)
+
+End Sub
+
+Public Sub SetProgOffline(Value As Boolean)
+
+	'Speichert den aktuellen Offline-Status.
+
+	Initialisieren
+	MPROGOFFLINE = Value
+	DBPut("ProgOffline", MPROGOFFLINE)
+
+End Sub
+
+Public Sub AktualisiereUrls
+
+	'Erzeugt die Firebase-URLs des aktuell
+	'ausgewählten Vereins.
+
+	Dim vereinsid As String = _
+        DBGet("VereinsID", "[...]")
+
+	URLVERANSTALTUNGEN = _
+        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
+        vereinsid & _
+        "/Veranstaltungen"
+
+	URLTEILNEHMER = _
+        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
+        vereinsid & _
+        "/Teilnehmer"
+
+	URLERGEBNISSE = _
+        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
+        vereinsid & _
+        "/Ergebnisse"
+
+End Sub
