@@ -24,10 +24,7 @@ Sub Class_Globals
 	' --------------------------------------------------
 	' Veranstaltungsverwaltung
 	' --------------------------------------------------
-	Private WEBVIEWVERANSTALTUNGEN As List
-
 	Private VERANSTALTUNG_ID As String = "v0"
-	'Private WEBVIEWVERANSTALTUNG_ID As String = "v0"
 	Private VERANSTALTUNG_NEU_ID As String = "v1"
 	Private VERANSTALTUNG_LST_ID As String = ""
 
@@ -279,60 +276,27 @@ Private Sub holeVeranstaltungen
 
 End Sub
 
-Private Sub ladeVeranstaltungen
+Private Sub ErmittleNeueVeranstaltungsID
 
-	'Bereitet die Veranstaltungsdaten für die Anzeige vor und
-	'ermittelt die nächste freie Veranstaltungs-ID.
-	Log("Settings-ladeVeranstaltungen")
+	'Ermittelt die nächste freie Veranstaltungs-ID
+	'aus den aktuell geladenen Veranstaltungsdaten.
+	Log("Settings-ErmittleNeueVeranstaltungsID")
 
-	dprDatum.Enabled = True
-	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
+	VERANSTALTUNG_NEU_ID = "v1"
 
-	dprDatum.Text = FormatDateCustom(DateTime.Now, "dd.MM.yyyy")
+	For Each key As String In VERANSTALTUNGEN.Keys
 
-	DPRYEAR = DateTime.GetYear(DateTime.Now)
-	DPRMONTH = DateTime.GetMonth(DateTime.Now)
-	DPRDAY = DateTime.GetDayOfMonth(DateTime.Now)
+		Dim newid As Int = key.Replace("v", "") + 1
+		Dim curmax As Int = VERANSTALTUNG_NEU_ID.Replace("v", "")
 
-	WEBVIEWVERANSTALTUNGEN.Initialize
-	WEBVIEWVERANSTALTUNGEN.AddAll(Array As Object("Datum", "Name", "vid"))
+		If newid > curmax Then
+			VERANSTALTUNG_NEU_ID = "v" & newid
+		End If
 
-	If Not(VERANSTALTUNGEN.IsInitialized) Or VERANSTALTUNGEN.Size = 0 Then
-
-		VERANSTALTUNG_ID = "v0"
-		WEBVIEWVERANSTALTUNG_ID = "v0"
-		VERANSTALTUNG_NEU_ID = "v1"
-
-		WEBVIEWVERANSTALTUNGEN.AddAll(Array As Object("Veranstaltungs_ID", "v0"))
-
-		setzeVeranstaltung("v0")
-
-	Else
-
-		For Each key As String In VERANSTALTUNGEN.Keys
-
-			Dim newid As Int = key.Replace("v", "") + 1
-			Dim curmax As Int = VERANSTALTUNG_NEU_ID.Replace("v", "")
-
-			If newid > curmax Then
-				VERANSTALTUNG_NEU_ID = "v" & newid
-			End If
-
-			Dim veranstaltung As Map = VERANSTALTUNGEN.Get(key)
-
-			WEBVIEWVERANSTALTUNGEN.AddAll( _
-                Array As Object( _
-                veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy")), _
-                veranstaltung.GetDefault("Name", "- n.n. -"), _
-                key))
-
-		Next
-
-		WEBVIEWVERANSTALTUNGEN.AddAll( _
-            Array As Object("Veranstaltungs_ID", WEBVIEWVERANSTALTUNG_ID))
-
-	End If
-
+	Next
+	
+	Log("VERANSTALTUNG_NEU_ID: " & VERANSTALTUNG_NEU_ID)
+	
 End Sub
 
 Private Sub setzeVeranstaltung(vid As String)
@@ -351,13 +315,9 @@ Private Sub setzeVeranstaltung(vid As String)
 		veranstaltung.Initialize
 	End If
 
-	Dim datum As String = _
-        veranstaltung.GetDefault( _
-        "Datum", _
-        FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+	Dim datum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
 
 	Dim datumspl() As String = Regex.Split("\.", datum)
-
 	If datumspl.Length >= 3 Then
 		DPRYEAR = datumspl(2)
 		DPRMONTH = datumspl(1)
@@ -366,18 +326,10 @@ Private Sub setzeVeranstaltung(vid As String)
 
 	dprDatum.Text = datum
 
-	tbxVeranstaltung.Text = _
-        veranstaltung.GetDefault( _
-        "Name", _
-        "unbenannt")
-
-	tbxAnzahl.Text = _
-        veranstaltung.GetDefault( _
-        "Teilnehmerzahl", _
-        "0")
+	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")
+	tbxAnzahl.Text = veranstaltung.GetDefault("Teilnehmerzahl", "0")
 
 	If veranstaltung.GetDefault("Status", "offen") = "offen" Then
-
 		dprDatum.Enabled = True
 		dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
@@ -387,7 +339,6 @@ Private Sub setzeVeranstaltung(vid As String)
 		lblClosed.Visible = False
 
 	Else
-
 		lblClosed.Visible = True
 
 	End If
@@ -396,15 +347,8 @@ Private Sub setzeVeranstaltung(vid As String)
 	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
 
 	If vid <> "v0" Then
-
 		btnAuswahl.Enabled = True
 		btnAuswahl.TextColor = AppGlobalFunktionen.COLORBLUE
-
-	Else
-
-		btnAuswahl.Enabled = False
-		btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
-
 	End If
 	
 	lstViewVeranstaltung_markiereZeile(vid)
@@ -536,16 +480,8 @@ Private Sub delVeranstaltung(vid As String)
 	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
 
 		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(vid)
-
-		Dim veranstaltungsname As String = _
-            veranstaltung.GetDefault( _
-            "Name", _
-            "unbenannt")
-
-		Dim veranstaltungsdatum As String = _
-            veranstaltung.GetDefault( _
-            "Datum", _
-            FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+		Dim veranstaltungsname As String = veranstaltung.GetDefault("Name", "unbenannt")
+		Dim veranstaltungsdatum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
 
 		ToastMessageShow( _
             "Die Veranstaltung " & _
@@ -555,14 +491,14 @@ Private Sub delVeranstaltung(vid As String)
             " wird gelöscht!", _
             False)
 
+		If VERANSTALTUNG_ID = vid Then
+			VERANSTALTUNG_ID = "v0"
+			AppGlobalFunktionen.DBPut("VeranstaltungID", "v0")
+		End If
+		
 		DBDATENTYP = "delVeranstaltung"
-
 		AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & vid & ".json?auth=" & AppGlobalFunktionen.GetIdToken
-
-		ExecuteHttp( _
-            "DELETE", _
-            AKTUELLEWEBURL, _
-            "")
+		ExecuteHttp("DELETE", AKTUELLEWEBURL, "")
 
 	End If
 
@@ -822,6 +758,7 @@ Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent 
 			Else
 				jp.Initialize(responsecontent)
 				VERANSTALTUNGEN = jp.NextObject
+				ErmittleNeueVeranstaltungsID
 			End If
 
 			pruefeDBVerein
@@ -963,7 +900,7 @@ Private Sub dprDatum_Click
 
 						disableVSTNG
 
-						WEBVIEWVERANSTALTUNG_ID = key
+						VERANSTALTUNG_ID = key
 
 						enableVSTNG
 
@@ -978,7 +915,6 @@ Private Sub dprDatum_Click
 			If neu Then
 
 				VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
-				WEBVIEWVERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 
 				disableVSTNG
 
@@ -1066,13 +1002,12 @@ Private Sub btnVerstgDelete_Click
         True)
 
 	Wait For Msgbox_Result(res As Int)
+	Log("DialogResponse = " & res)
 
 	If res = DialogResponse.POSITIVE Then
-
+		Log("DialogResponse.POSITIVE")
 		delWertungsliste(VERANSTALTUNG_ID)
-
 		startTimer
-
 	End If
 
 End Sub
@@ -1175,6 +1110,17 @@ Private Sub btnTLNSpeichern_Click
 
 End Sub
 
+Private Sub tbxVeranstaltung_FocusChanged(HasFocus As Boolean)
+
+	'Positioniert den Cursor am Eingabeende.
+	Log("Settings-tbxVeranstaltung_FocusChanged")
+
+	If HasFocus Then
+		tbxVeranstaltung.SelectionStart = tbxVeranstaltung.Text.Length
+	End If
+
+End Sub
+
 Private Sub tbxVeranstaltung_TextChanged(Old As String, New As String)
 
 	'Prüft Änderungen an der Veranstaltungsbezeichnung.
@@ -1202,8 +1148,6 @@ Private Sub tbxAnzahl_FocusChanged(HasFocus As Boolean)
 
 	If HasFocus Then
 		tbxAnzahl.SelectionStart = tbxAnzahl.Text.Length
-	Else
-		HideKeyboard
 	End If
 
 End Sub
@@ -1248,8 +1192,6 @@ Private Sub tbxTeilnehmer_FocusChanged(HasFocus As Boolean)
 
 	If HasFocus Then
 		tbxTeilnehmer.SelectionStart = tbxTeilnehmer.Text.Length
-	Else
-		HideKeyboard
 	End If
 
 End Sub
@@ -1416,17 +1358,6 @@ Private Sub ZeigeVeranstaltungen
 	If VERANSTALTUNG_ID <> "v0" Then
 		lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
 	End If
-
-End Sub
-
-Private Sub CLVVeranstaltungen_ItemClick(Index As Int, Value As Object)
-
-	'Übernimmt die ausgewählte Veranstaltung.
-	Log("Settings-CLVVeranstaltungen_ItemClick")
-
-	WEBVIEWVERANSTALTUNG_ID = Value
-
-	setzeVeranstaltung(WEBVIEWVERANSTALTUNG_ID)
 
 End Sub
 
