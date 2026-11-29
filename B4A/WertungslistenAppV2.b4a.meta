@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Visueller Designer,SettingsContent.bal,-100,2,AppGlobalFunktionen,Process_Globals,30,0,Settings,lstViewTeilnehmer_markiereZeile,1627,0,Settings,lstTeilnehmer_ItemClick,1471,0,Settings,lstVeranstaltungen_ItemClick,1483,0,Settings,HandleGotText,809,0,Settings,Initialize,93,0,Settings,ExecuteHttp,755,0,Settings,ZeigeVeranstaltungen,1391,0,Settings,ZeigeTeilnehmer,1430,6
+NavigationStack=Settings,Class_Globals,20,0,Settings,HandleGotText,850,0,Settings,btnVerstgDelete_Click,1061,0,Settings,btnAuswahl_Click,1028,0,Settings,saveVSTNG,471,0,Settings,lstVeranstaltungen_ItemClick,1485,0,Settings,pruefeDBVerein,420,0,Settings,setzeTeilnehmer,671,0,Visueller Designer,SettingsContent.bal,-100,1,Settings,setzeVeranstaltung,406,0
 SelectedBuild=0
 VisibleModules=5,1

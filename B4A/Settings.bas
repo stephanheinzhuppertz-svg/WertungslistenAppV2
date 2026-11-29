@@ -27,11 +27,13 @@ Sub Class_Globals
 	Private WEBVIEWVERANSTALTUNGEN As List
 
 	Private VERANSTALTUNG_ID As String = "v0"
-	Private WEBVIEWVERANSTALTUNG_ID As String = "v0"
+	'Private WEBVIEWVERANSTALTUNG_ID As String = "v0"
 	Private VERANSTALTUNG_NEU_ID As String = "v1"
+	Private VERANSTALTUNG_LST_ID As String = ""
 
 	Private TEILNEHMER_ID As String = "t0"
 	Private TEILNEHMER_NEU_ID As String = "t1"
+	Private TEILNEHMER_LST_ID As String = ""
 	
 	Private VERANSTALTUNGSINDEX As Map
 	Private TEILNEHMERINDEX As Map
@@ -404,6 +406,8 @@ Private Sub setzeVeranstaltung(vid As String)
 		btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 	End If
+	
+	lstViewVeranstaltung_markiereZeile(vid)
 
 End Sub
 
@@ -420,7 +424,7 @@ Private Sub pruefeDBVerein
 
         For Each key As String In VERANSTALTUNGEN.Keys
 
-            WEBVIEWVERANSTALTUNG_ID = key
+            VERANSTALTUNG_ID = key
 
             If key = gespeicherteid Then
                 veranstaltunghandenvorhanden = True
@@ -453,11 +457,11 @@ Private Sub saveVSTNG
 
 	disableVSTNG
 
-	Dim dbkey As String = WEBVIEWVERANSTALTUNG_ID
+	Dim dbkey As String = VERANSTALTUNG_ID
 
 	If dbkey = "v0" Then
 		dbkey = VERANSTALTUNG_NEU_ID
-		WEBVIEWVERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
+		VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 	End If
 
 	Dim daten As Map = CreateMap( _
@@ -475,7 +479,7 @@ Private Sub saveVSTNG
 
 	ExecuteHttp("PUT", AKTUELLEWEBURL, jg.ToString)
 
-	If VERANSTALTUNG_ID = WEBVIEWVERANSTALTUNG_ID Then
+	If VERANSTALTUNG_ID = VERANSTALTUNG_ID Then
 		saveDBvstng
 	End If
 
@@ -676,6 +680,8 @@ Private Sub setzeTeilnehmer(tid As String)
 		End If
 	End If
 
+	lstViewTeilnehmer_markiereZeile(tid)
+	
 	If tbxTeilnehmer.Enabled Then
 		tbxTeilnehmer.RequestFocus
 	End If
@@ -844,9 +850,8 @@ Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent 
 			Log("delVeranstaltung")
 			DBDATENTYP = ""
 
-			If WEBVIEWVERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0") Then
+			If VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0") Then
 				VERANSTALTUNG_ID = "v0"
-				WEBVIEWVERANSTALTUNG_ID = "v0"
 				AppGlobalFunktionen.DBPut("VeranstaltungID", "v0")
 			End If
 
@@ -855,7 +860,7 @@ Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent 
 		Case "delErgebnis"
 			Log("delErgebnis")
 			DBDATENTYP = ""
-			delVeranstaltung(WEBVIEWVERANSTALTUNG_ID)
+			delVeranstaltung(VERANSTALTUNG_ID)
 
 		Case Else
 			MsgboxAsync("(" & DBDATENTYP & ")" & requrl, "Da stimmt etwas nicht!")
@@ -1035,7 +1040,7 @@ Private Sub btnAuswahl_Click
 	Log("Settings-btnAuswahl_Click")
 
 	UHRZEIT.Enabled = False
-	VERANSTALTUNG_ID = WEBVIEWVERANSTALTUNG_ID
+	''VERANSTALTUNG_ID = WEBVIEWVERANSTALTUNG_ID
 	saveDBvstng
 	CloseSettings
 	
@@ -1064,7 +1069,7 @@ Private Sub btnVerstgDelete_Click
 
 	If res = DialogResponse.POSITIVE Then
 
-		delWertungsliste(WEBVIEWVERANSTALTUNG_ID)
+		delWertungsliste(VERANSTALTUNG_ID)
 
 		startTimer
 
@@ -1485,9 +1490,8 @@ Private Sub lstVeranstaltungen_ItemClick(Position As Int, Value As Object)
 	Log("Settings-lstVeranstaltungen_ItemClick")
 	Log($"Position: ${Position}, Value: ${Value}"$)
 	
-	'WEBVIEWVERANSTALTUNG_ID = Value
-
-	'setzeVeranstaltung(WEBVIEWVERANSTALTUNG_ID)
+	VERANSTALTUNG_ID = Value
+	setzeVeranstaltung(VERANSTALTUNG_ID)
 
 End Sub
 
@@ -1605,8 +1609,24 @@ Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 
 	'Markiert eine Zeile in der Veranstaltungsliste.
 	Log("Settings-lstViewVeranstaltung_markiereZeile")
+	Log($"VstngID: ${VstngID}, VERANSTALTUNG_LST_ID: ${VERANSTALTUNG_LST_ID}"$)
+	
+	' alte Markierung entfernen
+	If VERANSTALTUNG_LST_ID <> "" Then
+		Dim alterindex As Int = VERANSTALTUNGSINDEX.Get(VERANSTALTUNG_LST_ID)
+		If alterindex >= 0 And alterindex < lstVeranstaltungen.Size Then
+			Dim panelzeile As B4XView = lstVeranstaltungen.GetPanel(alterindex)
+			Dim basispanel As B4XView = panelzeile.GetView(0)
+			
+			Dim lblDatum As Label = basispanel.GetView(0)
+			lblDatum.Color = Colors.Transparent
 
-	Log("VstngID: " & VstngID)
+			Dim lblVeranstaltung As Label = basispanel.GetView(1)
+			lblVeranstaltung.Color = Colors.Transparent
+		End If
+	End If
+
+    ' neue Markierung setzen
 	Dim index As Int = VERANSTALTUNGSINDEX.Get(VstngID)
 	If index < 0 Or index >= lstVeranstaltungen.Size Then Return
 
@@ -1618,6 +1638,8 @@ Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 
 	Dim lblVeranstaltung As Label = basispanel.GetView(1)
 	lblVeranstaltung.Color = AppGlobalFunktionen.COLORORANGE
+	
+	VERANSTALTUNG_LST_ID = VstngID
 
 End Sub
 
@@ -1625,7 +1647,20 @@ Private Sub lstViewTeilnehmer_markiereZeile(TeilnehmerID As String)
 
 	'Markiert eine Zeile in der Teilnehmerliste.
 	Log("Settings-lstViewTeilnehmer_markiereZeile")
+	Log($"TeilnehmerID: ${TeilnehmerID}, TEILNEHMER_LST_ID: ${TEILNEHMER_LST_ID}"$)
 
+	' alte Markierung entfernen
+	If TEILNEHMER_LST_ID <> "" Then
+		Dim alterindex As Int = TEILNEHMERINDEX.Get(TEILNEHMER_LST_ID)
+		If alterindex >= 0 And alterindex < lstTeilnehmer.Size Then
+			Dim panelzeile As B4XView = lstTeilnehmer.GetPanel(alterindex)
+			Dim basispanel As B4XView = panelzeile.GetView(0)
+			Dim lblteilnehmer As Label = basispanel.GetView(0)
+			lblteilnehmer.Color = Colors.Transparent
+		End If
+	End If
+
+	' neue Markierung setzen
 	Dim index As Int = TEILNEHMERINDEX.Get(TeilnehmerID)
 	If index < 0 Or index >= lstTeilnehmer.Size Then Return
 
@@ -1634,6 +1669,8 @@ Private Sub lstViewTeilnehmer_markiereZeile(TeilnehmerID As String)
 
 	Dim lblteilnehmer As Label = basispanel.GetView(0)
 	lblteilnehmer.Color = AppGlobalFunktionen.COLORORANGE
+	
+	TEILNEHMER_LST_ID = TeilnehmerID
 
 End Sub
 
