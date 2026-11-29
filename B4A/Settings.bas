@@ -1355,8 +1355,14 @@ Private Sub ZeigeVeranstaltungen
 		VERANSTALTUNGSINDEX.Put(key, lstVeranstaltungen.Size - 1)
 	Next
 	
-	If VERANSTALTUNG_ID <> "v0" Then
-		lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
+	If VERANSTALTUNGEN.Size = 0 Then
+		VERANSTALTUNG_ID = "v0"
+		VERANSTALTUNG_NEU_ID = "v1"
+		setzeVeranstaltung("v0")
+	Else
+		If VERANSTALTUNG_ID <> "v0" Then
+			lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
+		End If
 	End If
 
 End Sub
@@ -1541,6 +1547,8 @@ Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 	'Markiert eine Zeile in der Veranstaltungsliste.
 	Log("Settings-lstViewVeranstaltung_markiereZeile")
 	Log($"VstngID: ${VstngID}, VERANSTALTUNG_LST_ID: ${VERANSTALTUNG_LST_ID}"$)
+	
+	If VstngID = "v0" Then Return
 	
 	' alte Markierung entfernen
 	If VERANSTALTUNG_LST_ID <> "" Then

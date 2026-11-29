@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,tbxAnzahl_FocusChanged,1142,0,Settings,tbxTeilnehmer_FocusChanged,1178,0,Settings,tbxAnzahl_TextChanged,1177,0,Settings,tbxVeranstaltung_TextChanged,1115,0,Settings,btnTLNSpeichern_Click,1114,0,Settings,tbxVeranstaltung_FocusChanged,1121,0,Settings,HandleGotText,740,0,Settings,delWertungsliste,456,0,Settings,btnVerstgDelete_Click,992,1,Settings,B4XPage_Appear,137,0,Settings,delVeranstaltung,479,1
+NavigationStack=Settings,tbxVeranstaltung_FocusChanged,1121,0,Settings,delWertungsliste,456,0,Settings,btnVerstgDelete_Click,992,1,Settings,B4XPage_Appear,137,0,Settings,delVeranstaltung,479,1,Settings,HideKeyboard,1307,0,Settings,ladeTeilnehmer,542,0,Settings,ErmittleNeueVeranstaltungsID,272,0,Settings,HandleGotText,758,0,Settings,ZeigeVeranstaltungen,1355,1,Settings,lstViewVeranstaltung_markiereZeile,1549,0
 SelectedBuild=0
 VisibleModules=5,1
