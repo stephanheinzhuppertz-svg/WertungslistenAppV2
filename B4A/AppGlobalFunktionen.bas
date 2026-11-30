@@ -212,3 +212,22 @@ Public Sub AktualisiereUrls
         "/Ergebnisse"
 
 End Sub
+
+Public Sub EditTextEnabled(et As EditText, enabled As Boolean)
+	
+	'Blendet den Inhalt einer EditText-Komponente
+	'beim Deaktivieren aus und stellt ihn beim
+	'Aktivieren wieder her.
+	
+	et.Enabled = enabled
+	
+	If enabled Then
+		If et.Tag <> Null Then
+			et.Text = et.Tag
+		End If
+	Else	
+		et.Tag = et.Text
+		et.Text = ""
+	End If
+	
+End Sub

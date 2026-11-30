@@ -465,7 +465,8 @@ Private Sub UpdateLayoutPositions
 End Sub
 
 Private Sub disableEingabe
-	tbxTeilnehmer.Enabled = False
+	'tbxTeilnehmer.Enabled = False
+	AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, False)
 	btnFDJeingabe.Enabled = False
 	btnFDJeingabe.TextColor = 0xFF888888
 	btnMinus.Enabled = False
@@ -523,7 +524,8 @@ Private Sub setzePlatz(pid As Int)
 		If spnIdx >= 0 Then spnPlatz.SelectedIndex = spnIdx
 	End If
 	
-	tbxTeilnehmer.Enabled = True
+	'tbxTeilnehmer.Enabled = True
+	AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, True)
 	tbxGramm.Enabled = True
 	spnPlatz.Enabled = True
 	

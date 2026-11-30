@@ -18,8 +18,8 @@ Sub Class_Globals
 	Private DBDATENTYP As String = ""
 	Private DOCHANGE As Boolean = False
 
-	Private VERANSTALTUNGEN As Map
-	Private TEILNEHMER As List
+	Private VERANSTALTUNGEN As Map 'Veranstaltungsdaten aus Firebase
+	Private TEILNEHMER As Map      'Teilnehmerdaten aus Firebase 
 
 	' --------------------------------------------------
 	' Veranstaltungsverwaltung
@@ -32,8 +32,8 @@ Sub Class_Globals
 	Private TEILNEHMER_NEU_ID As String = "t1"
 	Private TEILNEHMER_LST_ID As String = ""
 	
-	Private VERANSTALTUNGSINDEX As Map
-	Private TEILNEHMERINDEX As Map
+	Private VERANSTALTUNGSINDEX As Map  'Veranstaltungsliste für die ListView
+	Private TEILNEHMERINDEX As Map      'Teilnehmerliste für die ListView
 
 	' --------------------------------------------------
 	' UI-Komponenten
@@ -195,9 +195,13 @@ Private Sub disableVSTNG
 	btnVerstgSpeichern.Enabled = False
 	btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
-	tbxVeranstaltung.Enabled = False
-	tbxAnzahl.Enabled = False
+	'tbxVeranstaltung.Enabled = False
+	AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, False)
+	
+	'tbxAnzahl.Enabled = False
+	AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, False)
 
+	btnAuswahl.Enabled = False
 	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 End Sub
@@ -216,9 +220,13 @@ Private Sub enableVSTNG
 	btnVerstgSpeichern.Enabled = False
 	btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
 
-	tbxVeranstaltung.Enabled = True
-	tbxAnzahl.Enabled = True
+	'tbxVeranstaltung.Enabled = True
+	AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
+	
+	'tbxAnzahl.Enabled = True
+	AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
 
+	btnAuswahl.Enabled = False
 	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
 End Sub
@@ -230,8 +238,8 @@ Private Sub disableTLN
 
 	btnTLNDelete.Enabled = False
 	btnTLNSpeichern.Enabled = False
-
-	tbxTeilnehmer.Enabled = False
+	'tbxTeilnehmer.Enabled = False
+	AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, False)
 
 	btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREY
 	btnTLNSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
@@ -245,8 +253,8 @@ Private Sub enableTLN
 
 	btnTLNDelete.Enabled = True
 	btnTLNSpeichern.Enabled = False
-
-	tbxTeilnehmer.Enabled = True
+	'tbxTeilnehmer.Enabled = True
+	AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, True)
 
 	btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREEN
 	btnTLNSpeichern.TextColor = AppGlobalFunktionen.COLORGREY
@@ -303,7 +311,7 @@ Private Sub setzeVeranstaltung(vid As String)
 
 	'Übernimmt die Daten der ausgewählten Veranstaltung
 	'in die Eingabefelder der Seite.
-	Log("Settings-setzeVeranstaltung")
+    Log($"Settings-setzeVeranstaltung (${vid})"$)
 
 	disableVSTNG
 
@@ -333,8 +341,10 @@ Private Sub setzeVeranstaltung(vid As String)
 		dprDatum.Enabled = True
 		dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
-		tbxVeranstaltung.Enabled = True
-		tbxAnzahl.Enabled = True
+		'tbxVeranstaltung.Enabled = True
+		AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
+		'tbxAnzahl.Enabled = True
+		AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
 
 		lblClosed.Visible = False
 
@@ -365,22 +375,16 @@ Private Sub pruefeDBVerein
 	Dim gespeicherteid As String = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0")
 
     If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.Size > 0 Then
-
         For Each key As String In VERANSTALTUNGEN.Keys
-
             VERANSTALTUNG_ID = key
-
             If key = gespeicherteid Then
                 veranstaltunghandenvorhanden = True
                 Exit
             End If
-
         Next
-
     End If
 
     If Not(veranstaltunghandenvorhanden) Then
-
         lblVeranstaltung.Text = "- noch nicht ausgewählt -"
         lblDatum.Text = "- bitte auswählen -"
 
@@ -388,7 +392,6 @@ Private Sub pruefeDBVerein
         VERANSTALTUNG_NEU_ID = "v1"
 
 		AppGlobalFunktionen.DBPut("VeranstaltungID", "v0")
-
 	End If
 
 End Sub
@@ -572,11 +575,9 @@ Private Sub ladeTeilnehmer(response As String)
 			End If
 
 			Dim teilnehmerdatensatz As Map = teilnehmerliste.Get(key)
-			TEILNEHMER.AddAll(Array As Object(teilnehmerdatensatz.GetDefault("Name", "unbenannt"), key))
+			TEILNEHMER.Put(key, teilnehmerdatensatz.GetDefault("Name", "unbenannt"))
 
 		Next
-
-		TEILNEHMER.Add(TEILNEHMER_ID)
 
 	End If
 
@@ -604,14 +605,14 @@ Private Sub setzeTeilnehmer(tid As String)
 
 	Else
 		If TEILNEHMER.Size > 0 Then
-			Dim index As Int = TEILNEHMER.IndexOf(tid)
+			If TEILNEHMER.ContainsKey(tid) Then
 
-			If index > 0 Then
 				DOCHANGE = False
-				tbxTeilnehmer.Text = TEILNEHMER.Get(index - 1)
+				tbxTeilnehmer.Text = TEILNEHMER.Get(tid)
 				DOCHANGE = True
 
 				enableTLN
+
 			End If
 		End If
 	End If
@@ -639,8 +640,15 @@ Private Sub saveTLN
 
 	Dim teilnehmername As String = tbxTeilnehmer.Text.Trim
 
-	If TEILNEHMER.IndexOf(teilnehmername) >= 0 Then
-
+	Dim vorhanden As Boolean = False
+	For Each key As String In TEILNEHMER.Keys
+		If TEILNEHMER.Get(key) = teilnehmername Then
+			vorhanden = True
+			Exit
+		End If
+	Next
+	
+	If vorhanden  Then
 		MsgboxAsync( _
             "Der Teilnehmer " & _
             teilnehmername & _
@@ -1163,13 +1171,9 @@ Private Sub tbxAnzahl_TextChanged(Old As String, New As String)
 	DOCHANGE = False
 
 	If tbxAnzahl.Enabled Then
-
 		If IsNumber(tbxAnzahl.Text) Then
-
 			Dim wert As Int = Abs(tbxAnzahl.Text)
-
 			tbxAnzahl.Text = wert
-
 		End If
 
 		pruefeInhalt
@@ -1364,6 +1368,8 @@ Private Sub ZeigeVeranstaltungen
 			lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
 		End If
 	End If
+	
+	UpdateLayout
 
 End Sub
 
@@ -1377,7 +1383,7 @@ Private Sub ZeigeTeilnehmer
 	TEILNEHMERINDEX.Clear
 	
 	Dim panel As B4XView
-	Dim anzahl As Int = (TEILNEHMER.Size - 1) / 2
+	Dim anzahl As Int = TEILNEHMER.Size
 	panel = CreateTeilnehmerRow("Teilnehmer (" & anzahl & ")")
 	lstTeilnehmer.Add(panel, 0)
 
@@ -1398,14 +1404,15 @@ Private Sub ZeigeTeilnehmer
 	lblteilnehmer.TextColor = AppGlobalFunktionen.COLORBLUE
 	lblteilnehmer.Typeface = Typeface.CreateNew(Typeface.DEFAULT, Typeface.STYLE_BOLD_ITALIC)
 
-	For i = 0 To TEILNEHMER.Size - 2 Step 2
-		Dim name As String = TEILNEHMER.Get(i)
-		Dim id As String = TEILNEHMER.Get(i + 1)
+	For Each id As String In TEILNEHMER.Keys
+		Dim name As String = TEILNEHMER.Get(id)
 		lstTeilnehmer.Add(CreateTeilnehmerRow(name), id)
 		TEILNEHMERINDEX.Put(id, lstTeilnehmer.Size - 1)
 	Next
-	
+
 	lstViewTeilnehmer_markiereZeile(TEILNEHMER_ID)
+	
+	UpdateLayout
 
 End Sub
 
@@ -1612,4 +1619,3 @@ Private Sub lstViewTeilnehmer_markiereZeile(TeilnehmerID As String)
 	TEILNEHMER_LST_ID = TeilnehmerID
 
 End Sub
-
