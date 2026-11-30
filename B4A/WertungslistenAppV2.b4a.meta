@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,setzeVeranstaltung,307,6,Settings,ErmittleNeueVeranstaltungsID,301,0,Settings,lstViewTeilnehmer_markiereZeile,1633,0,Settings,ZeigeVeranstaltungen,1336,0,Settings,Class_Globals,39,3,Settings,ladeTeilnehmer,551,0,ScreenMain,setWebViewString,392,0,Settings,setzeTeilnehmer,617,0,Settings,saveTLN,625,0,Settings,ZeigeTeilnehmer,1404,0
+NavigationStack=Settings,ZeigeTeilnehmer,1404,0,Settings,ExecuteHttp,688,0,Settings,delTLN,679,0,Settings,holeTLN,541,0,Settings,Class_Globals,33,3,Settings,ladeTeilnehmer,552,0,Settings,holeVeranstaltungen,280,0,Settings,setzeVeranstaltung,288,0,Settings,HandleGotText,743,0,Settings,ZeigeVeranstaltungen,1359,0
 SelectedBuild=0
 VisibleModules=5,1

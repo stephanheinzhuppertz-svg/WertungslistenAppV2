@@ -284,29 +284,6 @@ Private Sub holeVeranstaltungen
 
 End Sub
 
-Private Sub ErmittleNeueVeranstaltungsID
-
-	'Ermittelt die nächste freie Veranstaltungs-ID
-	'aus den aktuell geladenen Veranstaltungsdaten.
-	Log("Settings-ErmittleNeueVeranstaltungsID")
-
-	VERANSTALTUNG_NEU_ID = "v1"
-
-	For Each key As String In VERANSTALTUNGEN.Keys
-
-		Dim newid As Int = key.Replace("v", "") + 1
-		Dim curmax As Int = VERANSTALTUNG_NEU_ID.Replace("v", "")
-
-		If newid > curmax Then
-			VERANSTALTUNG_NEU_ID = "v" & newid
-		End If
-
-	Next
-	
-	Log("VERANSTALTUNG_NEU_ID: " & VERANSTALTUNG_NEU_ID)
-	
-End Sub
-
 Private Sub setzeVeranstaltung(vid As String)
 
 	'Übernimmt die Daten der ausgewählten Veranstaltung
@@ -550,40 +527,44 @@ Private Sub holeTLN
 End Sub
 
 Private Sub ladeTeilnehmer(response As String)
-
 	'Bereitet die Teilnehmerdaten für die Anzeige vor und
 	'ermittelt die nächste freie Teilnehmer-ID.
 	Log("Settings-ladeTeilnehmer")
 
 	TEILNEHMER.Initialize
 
-	Log("response: " & response)
-	If response <> "" And response <> "null" Then
+	Dim bs As JavaObject
+	bs.InitializeNewInstance("java.util.BitSet", Array(TEILNEHMER.Size + 1))
 
+	Log("response: " & response)
+
+	If response <> "" And response <> "null" Then
 		Dim jp As JSONParser
 		jp.Initialize(response)
 
 		Dim teilnehmerliste As Map = jp.NextObject
 
+		bs.InitializeNewInstance("java.util.BitSet", Array(teilnehmerliste.Size + 1))
+
 		For Each key As String In teilnehmerliste.Keys
 
-			Dim newid As Int = key.Replace("t", "") + 1
-			Dim aktuellemaxid As Int = TEILNEHMER_NEU_ID.Replace("t", "")
-
-			If newid > aktuellemaxid Then
-				TEILNEHMER_NEU_ID = "t" & newid
-			End If
+			Dim id As Int = key.Replace("t", "")
+			bs.RunMethod("set", Array(id))
 
 			Dim teilnehmerdatensatz As Map = teilnehmerliste.Get(key)
 			TEILNEHMER.Put(key, teilnehmerdatensatz.GetDefault("Name", "unbenannt"))
 
 		Next
-
 	End If
 
-	ZeigeTeilnehmer
+	Dim freieid As Int = bs.RunMethod("nextClearBit", Array(1))
+	TEILNEHMER_NEU_ID = "t" & freieid
 
+	Log("TEILNEHMER_NEU_ID: " & TEILNEHMER_NEU_ID)
+
+	ZeigeTeilnehmer
 End Sub
+
 
 Private Sub setzeTeilnehmer(tid As String)
 
@@ -766,7 +747,6 @@ Private Sub HandleGotText(datentyp As String, requrl As String, responsecontent 
 			Else
 				jp.Initialize(responsecontent)
 				VERANSTALTUNGEN = jp.NextObject
-				ErmittleNeueVeranstaltungsID
 			End If
 
 			pruefeDBVerein
@@ -1324,21 +1304,23 @@ Private Sub HideKeyboard
 End Sub
 
 Private Sub ZeigeVeranstaltungen
-
 	'Erzeugt die Anzeige der Veranstaltungsliste.
+
 	Log("Settings-ZeigeVeranstaltungen")
 
 	lstVeranstaltungen.Clear
 	VERANSTALTUNGSINDEX.Clear
 
+	Dim bs As JavaObject
+	bs.InitializeNewInstance("java.util.BitSet", Array(Max(1, VERANSTALTUNGEN.Size + 1)))
+
 	Dim panel As B4XView
 	panel = CreateVeranstaltungRow("Datum", "Bezeichnung")
-
 	lstVeranstaltungen.Add(panel, 0)
 
 	Dim pnlrow As Panel = panel.GetView(0)
-	Dim lblDatum As Label = pnlrow.GetView(0)
 
+	Dim lblDatum As Label = pnlrow.GetView(0)
 	lblDatum.Color = AppGlobalFunktionen.COLORGREEN
 	lblDatum.TextColor = 0xFFFFFFFF
 	lblDatum.Typeface = Typeface.DEFAULT_BOLD
@@ -1346,19 +1328,31 @@ Private Sub ZeigeVeranstaltungen
 	Dim lblVeranstaltung As Label = pnlrow.GetView(1)
 	lblVeranstaltung.Color = AppGlobalFunktionen.COLORGREEN
 	lblVeranstaltung.TextColor = 0xFFFFFFFF
-	lblVeranstaltung.Gravity =   Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
-	lblVeranstaltung.Padding =   Array As Int(5dip, 5dip, 5dip, 5dip)
-	lblVeranstaltung.Typeface =  Typeface.DEFAULT_BOLD
-	
+	lblVeranstaltung.Gravity = Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
+	lblVeranstaltung.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
+	lblVeranstaltung.Typeface = Typeface.DEFAULT_BOLD
+
 	Log("Anzahl Veranstaltungen: " & VERANSTALTUNGEN.Size)
+
 	For Each key As String In VERANSTALTUNGEN.Keys
+
+		Dim id As Int = key.Replace("v", "")
+		bs.RunMethod("set", Array(id))
+
 		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(key)
 		Dim datum As String = veranstaltung.GetDefault("Datum", "")
-		Dim name As String =  veranstaltung.GetDefault("Name", "")
+		Dim name As String = veranstaltung.GetDefault("Name", "")
+
 		lstVeranstaltungen.Add(CreateVeranstaltungRow(datum, name), key)
 		VERANSTALTUNGSINDEX.Put(key, lstVeranstaltungen.Size - 1)
+
 	Next
-	
+
+	Dim freieid As Int = bs.RunMethod("nextClearBit", Array(1))
+	VERANSTALTUNG_NEU_ID = "v" & freieid
+
+	Log("VERANSTALTUNG_NEU_ID: " & VERANSTALTUNG_NEU_ID)
+
 	If VERANSTALTUNGEN.Size = 0 Then
 		VERANSTALTUNG_ID = "v0"
 		VERANSTALTUNG_NEU_ID = "v1"
@@ -1368,7 +1362,7 @@ Private Sub ZeigeVeranstaltungen
 			lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
 		End If
 	End If
-	
+
 	UpdateLayout
 
 End Sub
