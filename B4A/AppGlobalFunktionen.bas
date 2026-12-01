@@ -33,12 +33,13 @@ Sub Process_Globals
 	' --------------------------------------------------
 	' Farben
 	' --------------------------------------------------
-	Public COLORSCHWARZ As Int = 0xFF000000
+	Public COLORBLACK As Int = 0xFF000000
 	Public COLORGREEN As Int = 0xFF16AA16
 	Public COLORBLUE As Int = 0xFF3333FF
 	Public COLORORANGE As Int = 0xFFFFCC99
 	Public COLORGREY As Int = 0xFF888888
-	Public COLORWEISS As Int = 0xFFFFFFFF
+	Public COLORLIGHTGREY As Int = 0xFFEEEEEE
+	Public COLORWHITE As Int = 0xFFFFFFFF
 
 
 End Sub

@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,holeTLN,541,0,Settings,holeVeranstaltungen,280,0,Settings,setzeVeranstaltung,288,0,Settings,HandleGotText,743,0,Settings,ZeigeTeilnehmer,1460,0,Settings,Class_Globals,84,4,Settings,Initialize,95,0,Settings,setzeTeilnehmer,628,0,Settings,ladeTeilnehmer,609,2,Settings,ZeigeVeranstaltungen,1378,0
+NavigationStack=Settings,VerarbeiteFirebaseAntwort,1165,0,Settings,tbxAnzahl_TextChanged,1457,0,Settings,lstTeilnehmer_ItemClick,1472,0,Settings,tbxTeilnehmer_FocusChanged,1512,0,Settings,tbxTeilnehmer_TextChanged,1582,0,Settings,CreateVeranstaltungRow,480,1,Settings,ErzeugeTeilnehmerliste,876,6,AppGlobalFunktionen,Process_Globals,34,0,Settings,CreateTeilnehmerRow,918,6,Settings,lstViewTeilnehmer_markiereZeile,1042,2
 SelectedBuild=0
 VisibleModules=5,1
