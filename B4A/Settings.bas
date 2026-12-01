@@ -16,7 +16,7 @@ Sub Class_Globals
 	' Statusdaten
 	' --------------------------------------------------
 	Private DBDATENTYP As String = ""
-	Private DOCHANGE As Boolean = False
+	Private DOCHANGE As Boolean = True
 
 	Private VERANSTALTUNGEN As Map 'Veranstaltungsdaten aus Firebase
 	Private TEILNEHMER As Map      'Teilnehmerdaten aus Firebase 
@@ -458,6 +458,17 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		VERANSTALTUNG_ID = "v0"
 		VERANSTALTUNG_NEU_ID = "v1"
 		setzeVeranstaltung("v0")
+		
+		
+		Log("dprDatum: " & dprDatum.Enabled)
+		Log("tbxVeranstaltung: " & tbxVeranstaltung.Enabled)
+		Log("tbxAnzahl: " & tbxAnzahl.Enabled)
+		Log("btnVerstgDelete: " & btnVerstgDelete.Enabled)
+		Log("btnAuswahl: " & btnAuswahl.Enabled)
+		Log("btnVerstgSpeichern: " & btnVerstgSpeichern.Enabled)
+		
+		
+		
 
 	Else
 		If VERANSTALTUNG_ID <> "v0" Then
@@ -535,56 +546,73 @@ Private Sub setzeVeranstaltung(vid As String)
 	'Übernimmt die Daten der ausgewählten Veranstaltung
 	'in die Eingabefelder der Seite.
 	Log($"Settings-setzeVeranstaltung (${vid})"$)
-
+	
+	
 	disableVSTNG
 
-	Dim veranstaltung As Map
-
-	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
-		veranstaltung = VERANSTALTUNGEN.Get(vid)
-	Else
-		veranstaltung.Initialize
-	End If
-
-	Dim datum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
-
-	Dim datumspl() As String = Regex.Split("\.", datum)
-	If datumspl.Length >= 3 Then
-		DPRYEAR = datumspl(2)
-		DPRMONTH = datumspl(1)
-		DPRDAY = datumspl(0)
-	End If
-
+	Dim datum As String = FormatDateCustom(DateTime.Now, "dd.MM.yyyy")
 	dprDatum.Text = datum
+	dprDatum.Enabled = True
+	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
-	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")
-	tbxAnzahl.Text = veranstaltung.GetDefault("Teilnehmerzahl", "0")
+	tbxVeranstaltung.Text = ""
+	tbxAnzahl.Text = ""
 
-	If veranstaltung.GetDefault("Status", "offen") = "offen" Then
-		dprDatum.Enabled = True
-		dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
+	btnAuswahl.Enabled = False
+	btnVerstgDelete.Enabled = False
+	btnVerstgSpeichern.Enabled = False
 
-		'tbxVeranstaltung.Enabled = True
-		AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
-		'tbxAnzahl.Enabled = True
-		AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
-
-		lblClosed.Visible = False
-
-	Else
-		lblClosed.Visible = True
-
-	End If
-
-	btnVerstgDelete.Enabled = True
-	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
-
-	If vid <> "v0" Then
-		btnAuswahl.Enabled = True
-		btnAuswahl.TextColor = AppGlobalFunktionen.COLORBLUE
-	End If
-	
-	lstViewVeranstaltung_markiereZeile(vid)
+'	disableVSTNG
+'
+'	Dim veranstaltung As Map
+'
+'	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
+'		veranstaltung = VERANSTALTUNGEN.Get(vid)
+'	Else
+'		veranstaltung.Initialize
+'	End If
+'
+'	Dim datum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+'
+'	Dim datumspl() As String = Regex.Split("\.", datum)
+'	If datumspl.Length >= 3 Then
+'		DPRYEAR = datumspl(2)
+'		DPRMONTH = datumspl(1)
+'		DPRDAY = datumspl(0)
+'	End If
+'
+'	dprDatum.Text = datum
+'
+'	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")
+'	tbxAnzahl.Text = veranstaltung.GetDefault("Teilnehmerzahl", "0")
+'
+'	btnVerstgDelete.Enabled = False
+'	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGrey
+'
+'	If vid <> "v0" Then
+'		If veranstaltung.GetDefault("Status", "offen") = "offen" Then
+'			dprDatum.Enabled = True
+'			dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
+'
+'			AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
+'			AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
+'
+'			lblClosed.Visible = False
+'
+'		Else
+'			lblClosed.Visible = True
+'
+'		End If
+'		
+'		btnAuswahl.Enabled = True
+'		btnAuswahl.TextColor = AppGlobalFunktionen.COLORBLUE
+'		btnVerstgDelete.Enabled = True
+'		btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
+'	Else 
+'		
+'	End If
+'	
+'	lstViewVeranstaltung_markiereZeile(vid)
 
 End Sub
 
@@ -602,7 +630,17 @@ Private Sub saveVSTNG
 		VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 	End If
 
+	
+	Log("Text Name: " & tbxVeranstaltung.Text)
+	Log("Tag  Name: " & tbxVeranstaltung.Tag)
+
+	Log("Text Anzahl: " & tbxAnzahl.Text)
+	Log("Tag  Anzahl: " & tbxAnzahl.Tag)
+	
 	Dim daten As Map = CreateMap("Datum": dprDatum.Text, "Name": tbxVeranstaltung.Text, "Teilnehmerzahl": tbxAnzahl.Text, "Status": "offen")
+
+	Log("datel: " & daten)
+
 
 	AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & dbkey & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 
@@ -1191,107 +1229,67 @@ Private Sub dprDatum_Click
 	Dim ctxt As JavaObject
 	ctxt.InitializeContext
 
-	Dim listener As Object = _
-        ctxt.CreateEventFromUI( _
-        "android.app.DatePickerDialog$OnDateSetListener", _
-        "DateSet", _
-        Null)
+	Dim listener As Object = ctxt.CreateEventFromUI("android.app.DatePickerDialog$OnDateSetListener", "DateSet", Null)
 
 	Dim dlg As JavaObject
-
-	dlg.InitializeNewInstance( _
-        "android.app.DatePickerDialog", _
-        Array( _
-        ctxt, _
-        listener, _
-        DPRYEAR, _
-        DPRMONTH - 1, _
-        DPRDAY))
-
+	dlg.InitializeNewInstance("android.app.DatePickerDialog", Array(ctxt, listener, DPRYEAR, DPRMONTH - 1, DPRDAY))
 	dlg.RunMethod("show", Null)
 
 	Wait For DateSet_Event(MethodName As String, Args() As Object)
 
 	If Args.Length >= 4 Then
-
 		DPRYEAR = Args(1)
 
 		Dim mzerobased As Int = Args(2)
-
 		DPRMONTH = mzerobased + 1
+		
 		DPRDAY = Args(3)
 
-		Dim ticks As Long = _
-            DateUtils_SetDate( _
-            DPRYEAR, _
-            DPRMONTH, _
-            DPRDAY)
-
-		dprDatum.Text = _
-            FormatDateCustom(ticks, "dd.MM.yyyy")
+		Dim ticks As Long = DateUtils_SetDate(DPRYEAR, DPRMONTH, DPRDAY)
+		dprDatum.Text = FormatDateCustom(ticks, "dd.MM.yyyy")
 
 		btnAuswahl.TextColor = 0xFF888888
 
 		If dprDatum.Text <> AppGlobalFunktionen.DBGet("VeranstaltungDatum", "") Then
-
 			Dim neu As Boolean = True
 
 			If VERANSTALTUNGEN.IsInitialized Then
-
 				For Each key As String In VERANSTALTUNGEN.Keys
-
-					Dim veranstaltung As Map = _
-                        VERANSTALTUNGEN.Get(key)
-
-					Dim datum As String = _
-                        veranstaltung.GetDefault("Datum", "-")
+					Dim veranstaltung As Map = VERANSTALTUNGEN.Get(key)
+					Dim datum As String = veranstaltung.GetDefault("Datum", "-")
 
 					If dprDatum.Text = datum Then
-
 						neu = False
-
 						disableVSTNG
-
 						VERANSTALTUNG_ID = key
-
 						enableVSTNG
-
 						Exit
-
 					End If
-
 				Next
-
 			End If
 
 			If neu Then
-
 				VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
-
 				disableVSTNG
-
-				tbxAnzahl.Text = "0"
-
+				
+				'Neue Standardwerte im Tag hinterlegen, da deaktivierte EditText-Felder ihren Inhalt im Tag speichern.
+				tbxVeranstaltung.Tag = "unbenannt"
+				tbxAnzahl.Tag = "0"
+				
 				enableVSTNG
 
-				Dim anzahlplaetze As Int = tbxAnzahl.Text
-
+				Dim anzahlplaetze As Int = 0
+				If IsNumber(tbxAnzahl.Text) Then anzahlplaetze = tbxAnzahl.Text
 				If anzahlplaetze > 0 Then
-
 					btnVerstgSpeichern.Enabled = True
 					btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
-
 				End If
 
 				btnVerstgDelete.Enabled = False
 				btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREY
-
 				btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
-
 			End If
-
 		End If
-
 	End If
 
 	startTimer
@@ -1427,7 +1425,6 @@ Private Sub tbxVeranstaltung_TextChanged(Old As String, New As String)
 End Sub
 
 Private Sub tbxAnzahl_FocusChanged(HasFocus As Boolean)
-
 	'Positioniert den Cursor am Eingabeende
 	'oder blendet die Tastatur aus.
 	Log("Settings-tbxAnzahl_FocusChanged")
@@ -1439,10 +1436,14 @@ Private Sub tbxAnzahl_FocusChanged(HasFocus As Boolean)
 End Sub
 
 Private Sub tbxAnzahl_TextChanged(Old As String, New As String)
-
 	'Prüft die Eingabe der Platzanzahl und
 	'aktualisiert den Speichern-Status.
 	Log("Settings-tbxAnzahl_TextChanged")
+	
+		
+	Log("DOCHANGE = " & DOCHANGE)
+	Log("tbxAnzahl.Enabled = " & tbxAnzahl.Enabled)
+	Log("tbxAnzahl.Text = '" & tbxAnzahl.Text & "'")
 
 	If DOCHANGE = False Then Return
 
