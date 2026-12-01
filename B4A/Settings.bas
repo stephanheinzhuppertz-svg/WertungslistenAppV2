@@ -555,8 +555,10 @@ Private Sub setzeVeranstaltung(vid As String)
 	dprDatum.Enabled = True
 	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
-	tbxVeranstaltung.Text = ""
-	tbxAnzahl.Text = ""
+	'tbxVeranstaltung.Text = ""
+	'tbxAnzahl.Text = ""
+	AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, "")
+	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, "")
 
 	btnAuswahl.Enabled = False
 	btnVerstgDelete.Enabled = False
@@ -583,7 +585,7 @@ Private Sub setzeVeranstaltung(vid As String)
 '
 '	dprDatum.Text = datum
 '
-'	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")
+'	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")     !!!! ACHTUNG !!!!
 '	tbxAnzahl.Text = veranstaltung.GetDefault("Teilnehmerzahl", "0")
 '
 '	btnVerstgDelete.Enabled = False
@@ -630,17 +632,8 @@ Private Sub saveVSTNG
 		VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 	End If
 
-	
-	Log("Text Name: " & tbxVeranstaltung.Text)
-	Log("Tag  Name: " & tbxVeranstaltung.Tag)
-
-	Log("Text Anzahl: " & tbxAnzahl.Text)
-	Log("Tag  Anzahl: " & tbxAnzahl.Tag)
-	
-	Dim daten As Map = CreateMap("Datum": dprDatum.Text, "Name": tbxVeranstaltung.Text, "Teilnehmerzahl": tbxAnzahl.Text, "Status": "offen")
-
+	Dim daten As Map = CreateMap("Datum": dprDatum.Text, "Name": AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung), "Teilnehmerzahl": AppGlobalFunktionen.EditTextGetValue(tbxAnzahl), "Status": "offen")
 	Log("datel: " & daten)
-
 
 	AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & dbkey & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 
@@ -651,7 +644,8 @@ Private Sub saveVSTNG
 
 	ExecuteHttp("PUT", AKTUELLEWEBURL, jg.ToString)
 
-	If VERANSTALTUNG_ID = VERANSTALTUNG_ID Then
+	Dim aktivevid As String = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0")
+	If VERANSTALTUNG_ID = aktivevid Then
 		saveDBvstng
 	End If
 
@@ -664,13 +658,13 @@ Private Sub saveDBvstng
 	'im lokalen Datenbestand.
 	Log("Settings-saveDBvstng")
 
-	lblVeranstaltung.Text = tbxVeranstaltung.Text
+	lblVeranstaltung.Text = AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung)
 	lblDatum.Text = dprDatum.Text
 
 	AppGlobalFunktionen.DBPut("VeranstaltungID", VERANSTALTUNG_ID)
-	AppGlobalFunktionen.DBPut("VeranstaltungName", tbxVeranstaltung.Text)
+	AppGlobalFunktionen.DBPut("VeranstaltungName", AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
 	AppGlobalFunktionen.DBPut("VeranstaltungDatum", dprDatum.Text)
-	AppGlobalFunktionen.DBPut("VeranstaltungAnzahl", tbxAnzahl.Text)
+	AppGlobalFunktionen.DBPut("VeranstaltungAnzahl", AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
 
 End Sub
 
@@ -738,9 +732,9 @@ Private Sub pruefeInhalt
 	btnAuswahl.Enabled = False
 	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
-	If tbxVeranstaltung.Text.Trim <> "" Then
-		If IsNumber(tbxAnzahl.Text) Then
-			Dim anzahlplaetze As Int = tbxAnzahl.Text
+	If AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung).Trim <> "" Then
+		If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then
+			Dim anzahlplaetze As Int = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)
 			If anzahlplaetze > 0 Then
 				btnVerstgSpeichern.Enabled = True
 				btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
@@ -1279,7 +1273,7 @@ Private Sub dprDatum_Click
 				enableVSTNG
 
 				Dim anzahlplaetze As Int = 0
-				If IsNumber(tbxAnzahl.Text) Then anzahlplaetze = tbxAnzahl.Text
+				If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then anzahlplaetze = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)
 				If anzahlplaetze > 0 Then
 					btnVerstgSpeichern.Enabled = True
 					btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
@@ -1297,7 +1291,6 @@ Private Sub dprDatum_Click
 End Sub
 
 Private Sub btnAuswahl_Click
-
     'Öffnet die Auswahl der Veranstaltungen.
 	Log("Settings-btnAuswahl_Click")
 
@@ -1305,8 +1298,6 @@ Private Sub btnAuswahl_Click
 	''VERANSTALTUNG_ID = WEBVIEWVERANSTALTUNG_ID
 	saveDBvstng
 	CloseSettings
-	
-	'TestVeranstaltungsliste
 
 End Sub
 
@@ -1339,7 +1330,6 @@ Private Sub btnVerstgDelete_Click
 End Sub
 
 Private Sub btnVerstgSpeichern_Click
-
 	'Speichert die aktuelle Veranstaltung und prüft
 	'vorher eine mögliche Reduzierung der Platzanzahl.
 	Log("Settings-btnVerstgSpeichern_Click")
@@ -1347,24 +1337,15 @@ Private Sub btnVerstgSpeichern_Click
 	startTimer
 
 	Dim neueplatzanzahl As Int = 0
-
-	If IsNumber(tbxAnzahl.Text) Then
-		neueplatzanzahl = tbxAnzahl.Text
+	If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then
+		neueplatzanzahl = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)
 	End If
 
 	Dim bisherigeplatzanzahl As Int = 0
 
-	If VERANSTALTUNGEN.IsInitialized And _
-        VERANSTALTUNGEN.ContainsKey(VERANSTALTUNG_ID) Then
-
-		Dim veranstaltung As Map = _
-            VERANSTALTUNGEN.Get(VERANSTALTUNG_ID)
-
-		bisherigeplatzanzahl = _
-            veranstaltung.GetDefault( _
-            "Teilnehmerzahl", _
-            "0")
-
+	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(VERANSTALTUNG_ID) Then
+		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(VERANSTALTUNG_ID)
+		bisherigeplatzanzahl = veranstaltung.GetDefault("Teilnehmerzahl", "0")
 	End If
 
 	If neueplatzanzahl < bisherigeplatzanzahl Then
@@ -1381,11 +1362,8 @@ Private Sub btnVerstgSpeichern_Click
 		Wait For Msgbox_Result(res As Int)
 
 		If res = DialogResponse.POSITIVE Then
-
 			saveVSTNG
-
 			startTimer
-
 		End If
 
 	Else
@@ -1401,7 +1379,7 @@ Private Sub tbxVeranstaltung_FocusChanged(HasFocus As Boolean)
 	Log("Settings-tbxVeranstaltung_FocusChanged")
 
 	If HasFocus Then
-		tbxVeranstaltung.SelectionStart = tbxVeranstaltung.Text.Length
+		tbxVeranstaltung.SelectionStart = AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung).Length
 	End If
 
 End Sub
@@ -1430,7 +1408,7 @@ Private Sub tbxAnzahl_FocusChanged(HasFocus As Boolean)
 	Log("Settings-tbxAnzahl_FocusChanged")
 
 	If HasFocus Then
-		tbxAnzahl.SelectionStart = tbxAnzahl.Text.Length
+		tbxAnzahl.SelectionStart = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl).Length
 	End If
 
 End Sub
@@ -1439,25 +1417,20 @@ Private Sub tbxAnzahl_TextChanged(Old As String, New As String)
 	'Prüft die Eingabe der Platzanzahl und
 	'aktualisiert den Speichern-Status.
 	Log("Settings-tbxAnzahl_TextChanged")
-	
-		
-	Log("DOCHANGE = " & DOCHANGE)
-	Log("tbxAnzahl.Enabled = " & tbxAnzahl.Enabled)
-	Log("tbxAnzahl.Text = '" & tbxAnzahl.Text & "'")
 
 	If DOCHANGE = False Then Return
 
 	DOCHANGE = False
 
 	If tbxAnzahl.Enabled Then
-		If IsNumber(tbxAnzahl.Text) Then
-			Dim wert As Int = Abs(tbxAnzahl.Text)
-			tbxAnzahl.Text = wert
+		If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then
+			Dim wert As Int = Abs(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
+			AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, wert) 
 		End If
 
 		pruefeInhalt
 
-		tbxAnzahl.SelectionStart = tbxAnzahl.Text.Length
+		tbxAnzahl.SelectionStart = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl).Length
 
 	End If
 
