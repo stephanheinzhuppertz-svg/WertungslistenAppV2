@@ -87,6 +87,9 @@ Sub Class_Globals
 	' --------------------------------------------------
 	Private DEFAULTVERANSTALTUNGSLISTENHOEHE As Int
 	Private DEFAULTTEILNEHMERLISTENHOEHE As Int
+	
+	'Test:
+	Type PersonItem (Name As String, ID As String)
 
 End Sub
 
@@ -527,42 +530,115 @@ Private Sub holeTLN
 End Sub
 
 Private Sub ladeTeilnehmer(response As String)
-	'Bereitet die Teilnehmerdaten für die Anzeige vor und
-	'ermittelt die nächste freie Teilnehmer-ID.
+	'Lädt die Teilnehmerdaten aus der Datenbank,
+	'sortiert die Anzeige alphabetisch und ermittelt
+	'die nächste freie Teilnehmer-ID.
+
 	Log("Settings-ladeTeilnehmer")
-
-	TEILNEHMER.Initialize
-
-	Dim bs As JavaObject
-	bs.InitializeNewInstance("java.util.BitSet", Array(TEILNEHMER.Size + 1))
-
 	Log("response: " & response)
 
+	'--------------------------------------------------
+	' Teilnehmerliste vorbereiten
+	'--------------------------------------------------
+	lstTeilnehmer.Clear
+	TEILNEHMERINDEX.Clear
+	TEILNEHMER.Initialize
+
+	'--------------------------------------------------
+	' Teilnehmerdaten aus JSON einlesen
+	'--------------------------------------------------
 	If response <> "" And response <> "null" Then
+
 		Dim jp As JSONParser
 		jp.Initialize(response)
 
-		Dim teilnehmerliste As Map = jp.NextObject
+		Dim rootMap As Map = jp.NextObject
 
+		Dim teilnehmerliste As List
+		teilnehmerliste.Initialize
+
+		For Each key As String In rootMap.Keys
+			Dim innerMap As Map = rootMap.Get(key)
+
+			Dim item As PersonItem
+			item.Initialize
+			item.ID = key
+			item.Name = innerMap.Get("Name")
+
+			teilnehmerliste.Add(item)
+		Next
+
+		'--------------------------------------------------
+		' Teilnehmer alphabetisch sortieren
+		'--------------------------------------------------
+		teilnehmerliste.SortTypeCaseInsensitive("Name", True)
+
+		'--------------------------------------------------
+		' Kopfzeile Teilnehmerliste
+		'--------------------------------------------------
+		Dim panel As B4XView
+
+		panel = CreateTeilnehmerRow("Teilnehmer (" & teilnehmerliste.Size & ")")
+		lstTeilnehmer.Add(panel, 0)
+
+		Dim pnlrow As Panel = panel.GetView(0)
+
+		Dim lblName As Label = pnlrow.GetView(0)
+		lblName.Color = AppGlobalFunktionen.COLORGREEN
+		lblName.TextColor = AppGlobalFunktionen.COLORWEISS
+		lblName.Typeface = Typeface.DEFAULT_BOLD
+		lblName.Gravity = Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
+
+		'--------------------------------------------------
+		' Virtuellen Teilnehmer anlegen
+		'--------------------------------------------------
+		panel = CreateTeilnehmerRow("< neuer Teilnehmer >")
+		lstTeilnehmer.Add(panel, "t0")
+		TEILNEHMERINDEX.Put("t0", lstTeilnehmer.Size - 1)
+
+		Dim row As Panel = panel.GetView(0)
+
+		Dim lblteilnehmer As Label = row.GetView(0)
+		lblteilnehmer.TextColor = AppGlobalFunktionen.COLORBLUE
+		lblteilnehmer.Typeface = Typeface.CreateNew(Typeface.DEFAULT, Typeface.STYLE_BOLD_ITALIC)
+
+		'--------------------------------------------------
+		' Teilnehmer übernehmen
+		' Gleichzeitig:
+		' - BitSet für freie ID pflegen
+		' - TEILNEHMER-Map aufbauen
+		' - ListView füllen
+		' - Index aufbauen
+		'--------------------------------------------------
+		Dim bs As JavaObject
 		bs.InitializeNewInstance("java.util.BitSet", Array(teilnehmerliste.Size + 1))
 
-		For Each key As String In teilnehmerliste.Keys
-
-			Dim id As Int = key.Replace("t", "")
+		For Each item As PersonItem In teilnehmerliste
+			Dim id As Int = item.ID.Replace("t", "")
 			bs.RunMethod("set", Array(id))
 
-			Dim teilnehmerdatensatz As Map = teilnehmerliste.Get(key)
-			TEILNEHMER.Put(key, teilnehmerdatensatz.GetDefault("Name", "unbenannt"))
-
+			TEILNEHMER.Put(item.ID, item.Name)
+			lstTeilnehmer.Add(CreateTeilnehmerRow(item.Name), item.ID)
+			TEILNEHMERINDEX.Put(item.ID, lstTeilnehmer.Size - 1)
 		Next
+
 	End If
 
+	'--------------------------------------------------
+	' Nächste freie Teilnehmer-ID ermitteln
+	'--------------------------------------------------
 	Dim freieid As Int = bs.RunMethod("nextClearBit", Array(1))
 	TEILNEHMER_NEU_ID = "t" & freieid
 
 	Log("TEILNEHMER_NEU_ID: " & TEILNEHMER_NEU_ID)
 
-	ZeigeTeilnehmer
+	'--------------------------------------------------
+	' Aktuelle Auswahl markieren
+	'--------------------------------------------------
+	lstViewTeilnehmer_markiereZeile(TEILNEHMER_ID)
+
+	UpdateLayout
+
 End Sub
 
 
@@ -1312,8 +1388,8 @@ Private Sub ZeigeVeranstaltungen
 	VERANSTALTUNGSINDEX.Clear
 
 	Dim bs As JavaObject
-	bs.InitializeNewInstance("java.util.BitSet", Array(Max(1, VERANSTALTUNGEN.Size + 1)))
-
+	bs.InitializeNewInstance("java.util.BitSet", Array(VERANSTALTUNGEN.Size + 1))
+	
 	Dim panel As B4XView
 	panel = CreateVeranstaltungRow("Datum", "Bezeichnung")
 	lstVeranstaltungen.Add(panel, 0)

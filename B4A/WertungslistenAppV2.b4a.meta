@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,ZeigeTeilnehmer,1404,0,Settings,ExecuteHttp,688,0,Settings,delTLN,679,0,Settings,holeTLN,541,0,Settings,Class_Globals,33,3,Settings,ladeTeilnehmer,552,0,Settings,holeVeranstaltungen,280,0,Settings,setzeVeranstaltung,288,0,Settings,HandleGotText,743,0,Settings,ZeigeVeranstaltungen,1359,0
+NavigationStack=Settings,holeTLN,541,0,Settings,holeVeranstaltungen,280,0,Settings,setzeVeranstaltung,288,0,Settings,HandleGotText,743,0,Settings,ZeigeTeilnehmer,1460,0,Settings,Class_Globals,84,4,Settings,Initialize,95,0,Settings,setzeTeilnehmer,628,0,Settings,ladeTeilnehmer,609,2,Settings,ZeigeVeranstaltungen,1378,0
 SelectedBuild=0
 VisibleModules=5,1
