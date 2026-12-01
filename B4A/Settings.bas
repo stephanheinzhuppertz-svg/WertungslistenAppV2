@@ -546,8 +546,7 @@ Private Sub setzeVeranstaltung(vid As String)
 	'Übernimmt die Daten der ausgewählten Veranstaltung
 	'in die Eingabefelder der Seite.
 	Log($"Settings-setzeVeranstaltung (${vid})"$)
-	
-	
+		
 	disableVSTNG
 
 	Dim datum As String = FormatDateCustom(DateTime.Now, "dd.MM.yyyy")
@@ -564,57 +563,55 @@ Private Sub setzeVeranstaltung(vid As String)
 	btnVerstgDelete.Enabled = False
 	btnVerstgSpeichern.Enabled = False
 
-'	disableVSTNG
-'
-'	Dim veranstaltung As Map
-'
-'	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
-'		veranstaltung = VERANSTALTUNGEN.Get(vid)
-'	Else
-'		veranstaltung.Initialize
-'	End If
-'
-'	Dim datum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
-'
-'	Dim datumspl() As String = Regex.Split("\.", datum)
-'	If datumspl.Length >= 3 Then
-'		DPRYEAR = datumspl(2)
-'		DPRMONTH = datumspl(1)
-'		DPRDAY = datumspl(0)
-'	End If
-'
-'	dprDatum.Text = datum
-'
-'	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")     !!!! ACHTUNG !!!!
-'	tbxAnzahl.Text = veranstaltung.GetDefault("Teilnehmerzahl", "0")
-'
-'	btnVerstgDelete.Enabled = False
-'	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGrey
-'
-'	If vid <> "v0" Then
-'		If veranstaltung.GetDefault("Status", "offen") = "offen" Then
-'			dprDatum.Enabled = True
-'			dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
-'
-'			AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
-'			AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
-'
-'			lblClosed.Visible = False
-'
-'		Else
-'			lblClosed.Visible = True
-'
-'		End If
-'		
-'		btnAuswahl.Enabled = True
-'		btnAuswahl.TextColor = AppGlobalFunktionen.COLORBLUE
-'		btnVerstgDelete.Enabled = True
-'		btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
-'	Else 
-'		
-'	End If
-'	
-'	lstViewVeranstaltung_markiereZeile(vid)
+	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGrey
+	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGrey
+	btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGrey
+
+	If vid = "v0" Then Return
+	
+	Dim veranstaltung As Map
+	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
+		veranstaltung = VERANSTALTUNGEN.Get(vid)
+	Else
+		veranstaltung.Initialize
+	End If
+
+	Dim datum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+	dprDatum.Text = datum
+
+	Dim datumspl() As String = Regex.Split("\.", datum)
+	If datumspl.Length >= 3 Then
+		DPRYEAR = datumspl(2)
+		DPRMONTH = datumspl(1)
+		DPRDAY = datumspl(0)
+	End If
+	
+	AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, veranstaltung.GetDefault("Name", "unbenannt"))
+	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl,  veranstaltung.GetDefault("Teilnehmerzahl", "0"))
+
+	If veranstaltung.GetDefault("Status", "offen") = "offen" Then
+		dprDatum.Enabled = True
+		dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
+
+		AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
+		AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
+
+		lblClosed.Visible = False
+
+	Else
+		dprDatum.Enabled = False
+		dprDatum.TextColor = AppGlobalFunktionen.COLORGrey
+
+		lblClosed.Visible = True
+
+	End If
+		
+	btnAuswahl.Enabled = True
+	btnAuswahl.TextColor = AppGlobalFunktionen.COLORBLUE
+	btnVerstgDelete.Enabled = True
+	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
+	
+	lstViewVeranstaltung_markiereZeile(vid)
 
 End Sub
 
