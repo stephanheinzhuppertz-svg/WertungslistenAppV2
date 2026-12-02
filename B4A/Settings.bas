@@ -92,7 +92,7 @@ Sub Class_Globals
 	'Temporäre Datenträger für Sortier- und Anzeigezwecke.
 	' --------------------------------------------------
 	Type PersonItem (Name As String, ID As String)
-	Type VeranstaltungsItem (ID As String, Name As String, Datum As String)
+	Type VeranstaltungsItem (ID As String, Name As String, Datum As String, SortDatum As Long)
 
 End Sub
 
@@ -188,33 +188,6 @@ End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
 ' Allgemeine Hilfsfunktionen
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
-Private Sub FormatDateCustom(ticks As Long, pattern As String) As String
-	'Formatiert einen DateTime-Wert mit dem
-	'übergebenen Datumsformat.
-	Log("Settings-FormatDateCustom")
-
-	Dim oldformat As String = DateTime.DateFormat
-	DateTime.DateFormat = pattern
-	Dim result As String = DateTime.Date(ticks)
-	DateTime.DateFormat = oldformat
-	
-	Return result
-End Sub
-
-Private Sub DateUtils_SetDate(Year As Int, Month As Int, Day As Int) As Long
-	'Erzeugt aus Jahr, Monat und Tag einen DateTime-Timestamp.
-	Log("Settings-DateUtils_SetDate")
-
-	Dim oldformat As String = DateTime.DateFormat
-	DateTime.DateFormat = "yyyy-MM-dd"
-	Dim paddedmonth As String = NumberFormat(Month, 2, 0)
-	Dim paddedday As String = NumberFormat(Day, 2, 0)
-	Dim ticks As Long = DateTime.DateParse(Year & "-" & paddedmonth & "-" & paddedday)
-	DateTime.DateFormat = oldformat
-
-	Return ticks
-End Sub
-
 Private Sub HideKeyboard
 	'Blendet die Bildschirmtastatur aus.
 	Log("Settings-HideKeyboard")
@@ -420,13 +393,19 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 			item.Name = veranstaltung.GetDefault("Name", "")
 			item.Datum = veranstaltung.GetDefault("Datum", "")
 
+			If item.Datum <> "" Then
+			item.SortDatum = AppGlobalFunktionen.DateUtils_ParseDate(item.Datum)
+			Else
+				item.SortDatum = 0
+			End If
+
 			veranstaltungsliste.Add(item)
 		Next
 
 		'--------------------------------------------------
 		' Nach Datum sortieren
 		'--------------------------------------------------
-		veranstaltungsliste.SortType("Datum", False)
+		veranstaltungsliste.SortType("SortDatum", True)
 
 		'--------------------------------------------------
 		' Veranstaltungen übernehmen
@@ -436,7 +415,9 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		For Each item As VeranstaltungsItem In veranstaltungsliste
 			Dim id As Int = item.ID.Replace("v", "")
 			bs.RunMethod("set", Array(id))
-			VERANSTALTUNGEN.Put(item.ID, CreateMap("Datum": item.Datum, "Name": item.Name))
+			'VERANSTALTUNGEN.Put(item.ID, CreateMap("Datum": item.Datum, "Name": item.Name, "Teilnehmerzahl": item.Teilnehmerzahl, "Status": item.Status))
+			VERANSTALTUNGEN.Put(item.ID, veranstaltung)
+			
 			lstVeranstaltungen.Add(CreateVeranstaltungRow(item.Datum, item.Name),item.ID)
 			VERANSTALTUNGSINDEX.Put( item.ID, lstVeranstaltungen.Size - 1)
 		Next
@@ -458,21 +439,14 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		VERANSTALTUNG_ID = "v0"
 		VERANSTALTUNG_NEU_ID = "v1"
 		setzeVeranstaltung("v0")
-		
-		
-		Log("dprDatum: " & dprDatum.Enabled)
-		Log("tbxVeranstaltung: " & tbxVeranstaltung.Enabled)
-		Log("tbxAnzahl: " & tbxAnzahl.Enabled)
-		Log("btnVerstgDelete: " & btnVerstgDelete.Enabled)
-		Log("btnAuswahl: " & btnAuswahl.Enabled)
-		Log("btnVerstgSpeichern: " & btnVerstgSpeichern.Enabled)
-		
-		
-		
 
 	Else
+		VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltunID","v0")
 		If VERANSTALTUNG_ID <> "v0" Then
 			lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
+		Else
+			Dim idx As String = "v" & (freieid -1)
+			lstViewVeranstaltung_markiereZeile(idx)
 		End If
 
 	End If
@@ -549,7 +523,7 @@ Private Sub setzeVeranstaltung(vid As String)
 		
 	disableVSTNG
 
-	Dim datum As String = FormatDateCustom(DateTime.Now, "dd.MM.yyyy")
+	Dim datum As String = AppGlobalFunktionen.DateUtils_FormatCustom(DateTime.Now, "dd.MM.yyyy")
 	dprDatum.Text = datum
 	dprDatum.Enabled = True
 	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
@@ -576,7 +550,7 @@ Private Sub setzeVeranstaltung(vid As String)
 		veranstaltung.Initialize
 	End If
 
-	Dim datum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+	Dim datum As String = veranstaltung.GetDefault("Datum", AppGlobalFunktionen.DateUtils_FormatCustom(DateTime.Now, "dd.MM.yyyy"))
 	dprDatum.Text = datum
 
 	Dim datumspl() As String = Regex.Split("\.", datum)
@@ -587,7 +561,7 @@ Private Sub setzeVeranstaltung(vid As String)
 	End If
 	
 	AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, veranstaltung.GetDefault("Name", "unbenannt"))
-	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl,  veranstaltung.GetDefault("Teilnehmerzahl", "0"))
+	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, veranstaltung.GetDefault("Teilnehmerzahl", AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")))
 
 	If veranstaltung.GetDefault("Status", "offen") = "offen" Then
 		dprDatum.Enabled = True
@@ -611,7 +585,7 @@ Private Sub setzeVeranstaltung(vid As String)
 	btnVerstgDelete.Enabled = True
 	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
 	
-	lstViewVeranstaltung_markiereZeile(vid)
+	'lstViewVeranstaltung_markiereZeile(vid)
 
 End Sub
 
@@ -694,7 +668,7 @@ Private Sub delVeranstaltung(vid As String)
 	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(vid) Then
 		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(vid)
 		Dim veranstaltungsname As String = veranstaltung.GetDefault("Name", "unbenannt")
-		Dim veranstaltungsdatum As String = veranstaltung.GetDefault("Datum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+		Dim veranstaltungsdatum As String = veranstaltung.GetDefault("Datum", AppGlobalFunktionen.DateUtils_FormatCustom(DateTime.Now, "dd.MM.yyyy"))
 
 		ToastMessageShow( _
             "Die Veranstaltung " & _
@@ -777,6 +751,7 @@ Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 	lblVeranstaltung.Color = AppGlobalFunktionen.COLORORANGE
 	
 	VERANSTALTUNG_LST_ID = VstngID
+	setzeVeranstaltung(VstngID)
 
 End Sub
 
@@ -1236,8 +1211,8 @@ Private Sub dprDatum_Click
 		
 		DPRDAY = Args(3)
 
-		Dim ticks As Long = DateUtils_SetDate(DPRYEAR, DPRMONTH, DPRDAY)
-		dprDatum.Text = FormatDateCustom(ticks, "dd.MM.yyyy")
+		Dim ticks As Long = AppGlobalFunktionen.DateUtils_SetDate(DPRYEAR, DPRMONTH, DPRDAY)
+		dprDatum.Text = AppGlobalFunktionen.DateUtils_FormatCustom(ticks, "dd.MM.yyyy")
 
 		btnAuswahl.TextColor = 0xFF888888
 
@@ -1265,7 +1240,7 @@ Private Sub dprDatum_Click
 				
 				'Neue Standardwerte im Tag hinterlegen, da deaktivierte EditText-Felder ihren Inhalt im Tag speichern.
 				tbxVeranstaltung.Tag = "unbenannt"
-				tbxAnzahl.Tag = "0"
+				tbxAnzahl.Tag = AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")
 				
 				enableVSTNG
 
@@ -1339,10 +1314,10 @@ Private Sub btnVerstgSpeichern_Click
 	End If
 
 	Dim bisherigeplatzanzahl As Int = 0
-
+	
 	If VERANSTALTUNGEN.IsInitialized And VERANSTALTUNGEN.ContainsKey(VERANSTALTUNG_ID) Then
 		Dim veranstaltung As Map = VERANSTALTUNGEN.Get(VERANSTALTUNG_ID)
-		bisherigeplatzanzahl = veranstaltung.GetDefault("Teilnehmerzahl", "0")
+		bisherigeplatzanzahl = veranstaltung.GetDefault("Teilnehmerzahl", AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1"))
 	End If
 
 	If neueplatzanzahl < bisherigeplatzanzahl Then

@@ -57,16 +57,14 @@ Sub Class_Globals
 	
 	' --- Nicht-sichtbare Komponenten ---
 	Private Uhrzeit As Timer
-	Private DBVerein As Map ' Ersetzt TinyDB (wird als Datei gespeichert)
-	Private DBFileName As String = "DBVerein.dat"
 	Private ion As Object ' Für ActivityResult (CONFIRM_DEVICE_CREDENTIAL)
 End Sub
 
 Public Sub Initialize
 	VereineAndKeys.Initialize
 	Status.Initialize
-	LoadTinyDB
 	Uhrzeit.Initialize("Uhrzeit", 60000)
+	AppGlobalFunktionen.LoadTinyDB
 End Sub
 
 Private Sub B4XPage_Created (Root1 As B4XView)
@@ -88,8 +86,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' --- Logik aus Screen1.Initialize ---
 	Uhrzeit.Enabled = False
-	refreshToken = DBGet("refreshToken", "")
-	idToken = DBGet("idToken", "")
+	refreshToken = AppGlobalFunktionen.DBGet("refreshToken", "")
+	idToken = AppGlobalFunktionen.DBGet("idToken", "")
 	
 	Status.Put("refreshToken", refreshToken)
 	Status.Put("idToken", idToken)
@@ -304,8 +302,8 @@ Private Sub btnVnOK_Click
 	Uhrzeit.Enabled = False
 	If selectedVereinIndex < 0 Then Return
 	
-	DBPut("Bezeichnung", lvwVereine.GetItem(selectedVereinIndex))
-	DBPut("VereinsID", VereineAndKeys.Get(selectedVereinIndex))
+	AppGlobalFunktionen.DBPut("Bezeichnung", lvwVereine.GetItem(selectedVereinIndex))
+	AppGlobalFunktionen.DBPut("VereinsID", VereineAndKeys.Get(selectedVereinIndex))
 	
 	B4XPages.ShowPage("ScreenMain")
 End Sub
@@ -344,23 +342,23 @@ Private Sub holeBezeichnung(key As String, typ As String)
 End Sub
 
 Private Sub holeTLN
-	Dim vID As String = DBGet("VereinsID", "[...]")
+	Dim vID As String = AppGlobalFunktionen.DBGet("VereinsID", "[...]")
 	Dim url As String = URLteilnehmer.Replace("[...]", vID) & ".json?auth=" & Status.GetDefault("idToken", "")
 	SendHttpRequest("Teilnehmer", "GET", url, "", "")
 End Sub
 
 Private Sub saveWertungsliste(webViewData As List)
-	Dim verDatum As String = DBGet("VeranstaltungDatum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
+	Dim verDatum As String = AppGlobalFunktionen.DBGet("VeranstaltungDatum", FormatDateCustom(DateTime.Now, "dd.MM.yyyy"))
 	Dim keyParts() As String = Regex.Split("\.", verDatum)
 	Dim dateKey As String = keyParts(2) & keyParts(1) & keyParts(0)
 	
-	Dim vID As String = DBGet("VereinsID", "[...]")
+	Dim vID As String = AppGlobalFunktionen.DBGet("VereinsID", "[...]")
 	Dim url As String = URLErgebnisse.Replace("[...]", vID) & "e" & dateKey & ".json?auth=" & Status.GetDefault("idToken", "")
 	
 	Dim body As Map
 	body.Initialize
 	body.Put("Datum", verDatum)
-	body.Put("Name", DBGet("VeranstaltungName", "- nicht gesetzt -"))
+	body.Put("Name", AppGlobalFunktionen.DBGet("VeranstaltungName", "- nicht gesetzt -"))
 	body.Put("Status", "offen")
 	
 	For i = 4 To webViewData.Size - 1 Step 4
@@ -424,8 +422,8 @@ Private Sub SendHttpRequest(typ As String, method As String, url As String, payl
 			lblKeineVerbindung.Visible = True
 			lblLogin.Visible = False
 			
-			Dim savedID As String = DBGet("VereinsID", "")
-			Dim savedBez As String = DBGet("Bezeichnung", "")
+			Dim savedID As String = AppGlobalFunktionen.DBGet("VereinsID", "")
+			Dim savedBez As String = AppGlobalFunktionen.DBGet("Bezeichnung", "")
 			If savedID.Trim <> "" And savedBez.Trim <> "" Then
 				Msgbox2Async("Die Datenbank ist nicht erreichbar. Kein Problem! Das Programm arbeitet offline und synchronisiert sich später mit der Datenbank. Es ist jedoch nur die zuletzt verwendete Wertungsliste verfügbar!", "Internet-Verbindung nicht möglich!", "Offline nutzen", "", "", Null, True)
 				Wait For Msgbox_Result (res As Int)
@@ -451,8 +449,8 @@ Private Sub HandleWebResponse(typ As String, reqUrl As String, responseContent A
 			Dim resp As Map = jp.NextObject
 			Status.Put("idToken", resp.GetDefault("idToken", ""))
 			Status.Put("refreshToken", resp.GetDefault("refreshToken", ""))
-			DBPut("idToken", Status.Get("idToken"))
-			DBPut("refreshToken", Status.Get("refreshToken"))
+			AppGlobalFunktionen.DBPut("idToken", Status.Get("idToken"))
+			AppGlobalFunktionen.DBPut("refreshToken", Status.Get("refreshToken"))
 			pruefeOfflineAenderung
 			
 		Case "refresh_token"
@@ -460,8 +458,8 @@ Private Sub HandleWebResponse(typ As String, reqUrl As String, responseContent A
 			Dim resp As Map = jp.NextObject
 			Status.Put("idToken", resp.GetDefault("access_token", ""))
 			Status.Put("refreshToken", resp.GetDefault("refresh_token", ""))
-			DBPut("idToken", Status.Get("idToken"))
-			DBPut("refreshToken", Status.Get("refreshToken"))
+			AppGlobalFunktionen.DBPut("idToken", Status.Get("idToken"))
+			AppGlobalFunktionen.DBPut("refreshToken", Status.Get("refreshToken"))
 			pruefeOfflineAenderung
 			
 		Case "holeVereine"
@@ -469,7 +467,7 @@ Private Sub HandleWebResponse(typ As String, reqUrl As String, responseContent A
 			Dim vereine As Map = jp.NextObject
 			If vereine.Size = 1 Then
 				For Each k As String In vereine.Keys
-					DBPut("VereinsID", k)
+					AppGlobalFunktionen.DBPut("VereinsID", k)
 					holeBezeichnung(k, "holeBezeichnung")
 				Next
 			Else If vereine.Size > 1 Then
@@ -497,7 +495,7 @@ Private Sub HandleWebResponse(typ As String, reqUrl As String, responseContent A
 			
 		Case "holeBezeichnung"
 			Dim bez As String = responseContent.Replace(QUOTE, "")
-			DBPut("Bezeichnung", bez)
+			AppGlobalFunktionen.DBPut("Bezeichnung", bez)
 			Uhrzeit.Enabled = False
 			B4XPages.ShowPage("ScreenMain")
 			
@@ -509,7 +507,7 @@ Private Sub HandleWebResponse(typ As String, reqUrl As String, responseContent A
 			
 		Case "addTLN"
 			Dim aendMap As Map = CreateMap("Änderung": False, "Datum": Zeitstempel)
-			DBPut("letzteÄnderung", aendMap)
+			AppGlobalFunktionen.DBPut("letzteÄnderung", aendMap)
 			holeVerein
 	End Select
 End Sub
@@ -544,7 +542,7 @@ Private Sub ladeTeilnehmer(response As String)
 End Sub
 
 Private Sub addTeilnehmer(Teilnehmerliste As Map, Teilnehmer As List)
-	Dim dbTeilnehmer As List = DBGet("Teilnehmer", Null)
+	Dim dbTeilnehmer As List = AppGlobalFunktionen.DBGet("Teilnehmer", Null)
 	If dbTeilnehmer <> Null And dbTeilnehmer.IsInitialized Then
 		For Each item As String In dbTeilnehmer
 			If Teilnehmer.IndexOf(item.Trim) = -1 Then
@@ -557,7 +555,7 @@ Private Sub addTeilnehmer(Teilnehmerliste As Map, Teilnehmer As List)
 	End If
 	
 	If Teilnehmerliste.Size > 0 Then
-		Dim vID As String = DBGet("VereinsID", "[...]")
+		Dim vID As String = AppGlobalFunktionen.DBGet("VereinsID", "[...]")
 		Dim url As String = URLteilnehmer.Replace("[...]", vID) & ".json?auth=" & Status.GetDefault("idToken", "")
 		Dim jg As JSONGenerator
 		jg.Initialize(Teilnehmerliste)
@@ -566,7 +564,7 @@ Private Sub addTeilnehmer(Teilnehmerliste As Map, Teilnehmer As List)
 End Sub
 
 Private Sub pruefeOfflineAenderung
-	Dim aendMap As Map = DBGet("letzteÄnderung", Null)
+	Dim aendMap As Map = AppGlobalFunktionen.DBGet("letzteÄnderung", Null)
 	If aendMap <> Null And aendMap.IsInitialized And True = aendMap.GetDefault("Änderung", False) Then
 		If Zeitstempel <> aendMap.GetDefault("Datum", Zeitstempel) Then
 			VerticalArrangementHeader.Visible = False
@@ -574,17 +572,17 @@ Private Sub pruefeOfflineAenderung
 			VerticalArrangementLoading.Visible = True
 			
 			Dim msg As String = "Aus der letzen Verwendung des Programms für den " & _
-				DBGet("VeranstaltungDatum", "- nicht gesetzt -") & " - " & _
-				DBGet("VeranstaltungName", "- nicht gesetzt -") & _
+				AppGlobalFunktionen.DBGet("VeranstaltungDatum", "- nicht gesetzt -") & " - " & _
+				AppGlobalFunktionen.DBGet("VeranstaltungName", "- nicht gesetzt -") & _
 				" - sind nicht gesicherte Daten vorhanden. Sollen diese Daten jetzt gesichert werden?"
 				
 			Msgbox2Async(msg, "Nicht gesicherte Daten vorhanden", "Sichern", "", "Verwerfen", Null, False)
 			Wait For Msgbox_Result (res As Int)
 			If res = DialogResponse.POSITIVE Then
-				Dim wvData As List = DBGet("webviewData", Null)
+				Dim wvData As List = AppGlobalFunktionen.DBGet("webviewData", Null)
 				If wvData <> Null Then saveWertungsliste(wvData)
 			Else If res = DialogResponse.NEGATIVE Then
-				DBPut("letzteÄnderung", CreateMap("Änderung": False, "Datum": Zeitstempel))
+				AppGlobalFunktionen.DBPut("letzteÄnderung", CreateMap("Änderung": False, "Datum": Zeitstempel))
 				holeVerein
 			End If
 			Return
@@ -622,45 +620,6 @@ End Sub
 Private Sub HideKeyboard
 	Dim p As Phone
 	p.HideKeyboard(B4XPages.GetNativeParent(Me))
-End Sub
-
-' --- TinyDB-Ersatz (speichert dauerhaft im internen App-Speicher) ---
-Private Sub LoadTinyDB
-	If File.Exists(File.DirInternal, DBFileName) Then
-		DBVerein = File.ReadMap(File.DirInternal, DBFileName)
-	Else
-		DBVerein.Initialize
-	End If
-End Sub
-
-Private Sub DBPut(Key As String, Value As Object)
-	If Value Is Map Then
-		Dim jg As JSONGenerator
-		jg.Initialize(Value)
-		DBVerein.Put(Key, "JSON_MAP:" & jg.ToString)
-	Else If Value Is List Then
-		Dim jg As JSONGenerator
-		jg.Initialize2(Value)
-		DBVerein.Put(Key, "JSON_LIST:" & jg.ToString)
-	Else
-		DBVerein.Put(Key, Value)
-	End If
-	File.WriteMap(File.DirInternal, DBFileName, DBVerein)
-End Sub
-
-Private Sub DBGet(Key As String, DefaultValue As Object) As Object
-	If DBVerein.ContainsKey(Key) = False Then Return DefaultValue
-	Dim val As String = DBVerein.Get(Key)
-	If val.StartsWith("JSON_MAP:") Then
-		Dim jp As JSONParser
-		jp.Initialize(val.SubString(9))
-		Return jp.NextObject
-	Else If val.StartsWith("JSON_LIST:") Then
-		Dim jp As JSONParser
-		jp.Initialize(val.SubString(10))
-		Return jp.NextArray
-	End If
-	Return val
 End Sub
 
 ' --- ActivityStarter: android.app.action.CONFIRM_DEVICE_CREDENTIAL ---
