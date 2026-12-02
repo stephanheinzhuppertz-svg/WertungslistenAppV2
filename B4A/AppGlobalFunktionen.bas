@@ -55,6 +55,9 @@ Private Sub Initialisieren
 
 End Sub
 
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' TinyDB Funktionen
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
 public Sub LoadTinyDB
 	'Lädt die lokale Datenbank.
 
@@ -125,6 +128,9 @@ Public Sub DBPut(Key As String, Value As Object)
 
 End Sub
 
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' IdToken
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
 Public Sub GetIdToken As String
 
 	'Liefert das aktuelle Firebase-ID-Token.
@@ -148,7 +154,9 @@ Public Sub SetIdToken(Value As String)
 	DBPut("idToken", MIDTOKEN)
 
 End Sub
-
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' RefreshToken
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
 Public Sub GetRefreshToken As String
 
 	'Liefert das aktuelle Firebase-Refresh-Token.
@@ -173,6 +181,9 @@ Public Sub SetRefreshToken(Value As String)
 
 End Sub
 
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' ProgOffline
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
 Public Sub GetProgOffline As Boolean
 
 	'Liefert den aktuellen Offline-Status.
@@ -192,6 +203,9 @@ Public Sub SetProgOffline(Value As Boolean)
 
 End Sub
 
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' URL
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
 Public Sub AktualisiereUrls
 
 	'Erzeugt die Firebase-URLs des aktuell
@@ -228,12 +242,14 @@ Public Sub EditTextEnabled(et As EditText, enabled As Boolean)
 	et.Enabled = enabled
 	
 	If enabled Then
-		If et.Tag <> Null Then
-			et.Text = et.Tag
-		End If
+'		If et.Tag <> Null Then
+'			et.Text = et.Tag
+'		End If
+		et.TextColor = COLORGREEN
 	Else	
-		et.Tag = et.Text
-		et.Text = ""
+'		et.Tag = et.Text
+'		et.Text = ""
+		et.TextColor = COLORGREY 
 	End If
 	
 End Sub
@@ -241,21 +257,21 @@ End Sub
 Public Sub EditTextGetValue(et As EditText) As String
 	' Liefert immer den fachlichen Inhalt eines EditText.
 	
-	If et.Enabled Then
+	'If et.Enabled Then
 		Return et.Text
-	Else
-		Return et.Tag
-	End If
+	'Else
+	'	Return et.Tag
+	'End If
 
 End Sub
 
 Public Sub EditTextSetValue(et As EditText, value As String)
 	' Setzt immer den fachlichen Wert des EditText.
-	If et.Enabled Then
+	'If et.Enabled Then
 		et.Text = value
-	Else
-		et.Tag = value
-	End If
+	'Else
+	'	et.Tag = value
+	'End If
 
 End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -298,3 +314,7 @@ Public Sub DateUtils_ParseDate(DateString As String) As Long
 	Return ticks
 
 End Sub
+
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' 
+'---------------------------------------------------------------------------------------------------------------------------------------------------------

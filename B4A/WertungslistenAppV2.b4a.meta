@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=AppGlobalFunktionen,Initialisieren,45,0,AppGlobalFunktionen,DBGet,67,0,Settings,dprDatum_Click,1187,0,Settings,ErzeugeTeilnehmerliste,820,0,Settings,Class_Globals,83,0,Settings,ErzeugeVeranstaltungsliste,414,1,Settings,lstVeranstaltungen_ItemClick,1179,0,Settings,lstViewTeilnehmer_markiereZeile,1030,0,Settings,lstViewVeranstaltung_markiereZeile,712,0,Settings,setzeVeranstaltung,547,0
+NavigationStack=Settings,delWertungsliste,638,0,Settings,disableVSTNG,277,0,Settings,ErzeugeVeranstaltungsliste,431,0,Settings,enableTLN,773,0,Settings,ErzeugeTeilnehmerliste,790,0,Settings,lstVeranstaltungen_ItemClick,1157,0,Settings,lstViewVeranstaltung_markiereZeile,733,0,Settings,lstTeilnehmer_ItemClick,1399,0,Settings,lstViewTeilnehmer_markiereZeile,1042,0,Settings,setzeTeilnehmer,934,2
 SelectedBuild=0
 VisibleModules=5,3,1,2

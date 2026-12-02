@@ -777,7 +777,6 @@ Private Sub enableTLN
 
 	btnTLNDelete.Enabled = True
 	btnTLNSpeichern.Enabled = False
-	'tbxTeilnehmer.Enabled = True
 	AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, True)
 
 	btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREEN
@@ -938,35 +937,19 @@ Private Sub setzeTeilnehmer(tid As String)
 
 	disableTLN
 
-	If tid = "t0" Then
-		DOCHANGE = False
-		tbxTeilnehmer.Text = ""
-		DOCHANGE = True
+	AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, "")
 
-		enableTLN
+	If tid = "t0" Then Return
 
-		btnTLNDelete.TextColor = AppGlobalFunktionen.COLORGREY
-		btnTLNDelete.Enabled = False
-
-	Else
-		If TEILNEHMER.Size > 0 Then
-			If TEILNEHMER.ContainsKey(tid) Then
-
-				DOCHANGE = False
-				tbxTeilnehmer.Text = TEILNEHMER.Get(tid)
-				DOCHANGE = True
-
-				enableTLN
-
-			End If
-		End If
-	End If
-
-	lstViewTeilnehmer_markiereZeile(tid)
+	DOCHANGE = False
+	AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, TEILNEHMER.Get(tid))
+	DOCHANGE = True
+			
+	'lstViewTeilnehmer_markiereZeile(tid)
 	
-	If tbxTeilnehmer.Enabled Then
-		tbxTeilnehmer.RequestFocus
-	End If
+	enableTLN
+	
+	tbxTeilnehmer.RequestFocus
 
 End Sub
 
@@ -1060,6 +1043,7 @@ Private Sub lstViewTeilnehmer_markiereZeile(TeilnehmerID As String)
 	lblteilnehmer.Color = AppGlobalFunktionen.COLORORANGE
 	
 	TEILNEHMER_LST_ID = TeilnehmerID
+	setzeTeilnehmer(TeilnehmerID)
 
 End Sub
 
@@ -1420,7 +1404,7 @@ Private Sub lstTeilnehmer_ItemClick (Index As Int, Value As Object)
 	Log($"Index: ${Index}, Value: ${Value}"$)
 
 	TEILNEHMER_ID = Value
-	setzeTeilnehmer(TEILNEHMER_ID)
+	lstViewTeilnehmer_markiereZeile(TEILNEHMER_ID)
 
 End Sub
 
