@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=B4XMainPage,lvwVereine_ItemClick,295,0,Settings,HideKeyboard,184,0,Settings,CloseSettings,180,0,B4XMainPage,HideKeyboard,620,0,B4XMainPage,Class_Globals,53,0,AppGlobalFunktionen,LoadTinyDB,51,0,B4XMainPage,B4XPage_Created,78,0,B4XMainPage,Initialize,61,0,AppGlobalFunktionen,Initialisieren,45,0,AppGlobalFunktionen,DBGet,72,0
+NavigationStack=AppGlobalFunktionen,Initialisieren,45,0,AppGlobalFunktionen,DBGet,67,0,Settings,dprDatum_Click,1187,0,Settings,ErzeugeTeilnehmerliste,820,0,Settings,Class_Globals,83,0,Settings,ErzeugeVeranstaltungsliste,414,1,Settings,lstVeranstaltungen_ItemClick,1179,0,Settings,lstViewTeilnehmer_markiereZeile,1030,0,Settings,lstViewVeranstaltung_markiereZeile,712,0,Settings,setzeVeranstaltung,547,0
 SelectedBuild=0
 VisibleModules=5,3,1,2

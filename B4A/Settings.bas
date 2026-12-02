@@ -92,7 +92,7 @@ Sub Class_Globals
 	'Temporäre Datenträger für Sortier- und Anzeigezwecke.
 	' --------------------------------------------------
 	Type PersonItem (Name As String, ID As String)
-	Type VeranstaltungsItem (ID As String, Name As String, Datum As String, SortDatum As Long)
+	Type VeranstaltungsItem (ID As String, Name As String, Datum As String, SortDatum As Long, InnerMap As Map)
 
 End Sub
 
@@ -336,7 +336,6 @@ End Sub
 Private Sub ErzeugeVeranstaltungsliste(response As String)
 	'Erzeugt die Anzeige der Veranstaltungsliste und
 	'ermittelt die nächste freie Veranstaltungs-ID.
-
 	Log("Settings-ErzeugeVeranstaltungsliste")
 	Log("response: " & response)
 
@@ -385,19 +384,21 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		veranstaltungsliste.Initialize
 
 		For Each key As String In rootMap.Keys
-			Dim veranstaltung As Map = rootMap.Get(key)
+			Dim innerMap As Map = rootMap.Get(key)
 
 			Dim item As VeranstaltungsItem
 			item.Initialize
 			item.ID = key
-			item.Name = veranstaltung.GetDefault("Name", "")
-			item.Datum = veranstaltung.GetDefault("Datum", "")
-
+			item.Name = innerMap.Get("Name")
+			item.Datum = innerMap.Get("Datum")
+			
 			If item.Datum <> "" Then
 			item.SortDatum = AppGlobalFunktionen.DateUtils_ParseDate(item.Datum)
 			Else
 				item.SortDatum = 0
 			End If
+			
+			item.InnerMap = innerMap
 
 			veranstaltungsliste.Add(item)
 		Next
@@ -416,7 +417,7 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 			Dim id As Int = item.ID.Replace("v", "")
 			bs.RunMethod("set", Array(id))
 			'VERANSTALTUNGEN.Put(item.ID, CreateMap("Datum": item.Datum, "Name": item.Name, "Teilnehmerzahl": item.Teilnehmerzahl, "Status": item.Status))
-			VERANSTALTUNGEN.Put(item.ID, veranstaltung)
+			VERANSTALTUNGEN.Put(item.ID,item.InnerMap)
 			
 			lstVeranstaltungen.Add(CreateVeranstaltungRow(item.Datum, item.Name),item.ID)
 			VERANSTALTUNGSINDEX.Put( item.ID, lstVeranstaltungen.Size - 1)
@@ -585,8 +586,6 @@ Private Sub setzeVeranstaltung(vid As String)
 	btnVerstgDelete.Enabled = True
 	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGREEN
 	
-	'lstViewVeranstaltung_markiereZeile(vid)
-
 End Sub
 
 Private Sub saveVSTNG
@@ -1184,7 +1183,7 @@ Private Sub lstVeranstaltungen_ItemClick(Position As Int, Value As Object)
 	Log($"Position: ${Position}, Value: ${Value}"$)
 	
 	VERANSTALTUNG_ID = Value
-	setzeVeranstaltung(VERANSTALTUNG_ID)
+	lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
 
 End Sub
 
