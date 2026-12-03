@@ -91,8 +91,8 @@ Sub Class_Globals
 	' --------------------------------------------------
 	'Temporäre Datenträger für Sortier- und Anzeigezwecke.
 	' --------------------------------------------------
-	Type PersonItem (Name As String, ID As String)
-	Type VeranstaltungsItem (ID As String, Name As String, Datum As String, SortDatum As Long, InnerMap As Map)
+	Type PERSONITEM (Name As String, ID As String)
+	Type VERANSTALTUNGSITEM (ID As String, Name As String, Datum As String, SortDatum As Long, InnerMap As Map)
 
 End Sub
 
@@ -181,7 +181,7 @@ Private Sub CloseSettings
 	Log("Settings-CloseSettings")
 
 	SCREENOFF.Enabled = False
-	'B4XPages.ClosePage(Me)
+	B4XPages.ClosePage(Me)
 
 End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -253,15 +253,6 @@ Private Sub setzeHeaderfromDB
 	lblVerein.Text = AppGlobalFunktionen.DBGet("Bezeichnung", "- nicht gesetzt -")
 	lblVeranstaltung.Text = AppGlobalFunktionen.DBGet("VeranstaltungName", "- nicht gesetzt -")
 	lblDatum.Text = AppGlobalFunktionen.DBGet("VeranstaltungDatum", "- nicht gesetzt -")
-	
-	Log("DB-VeranstaltungID:     " & AppGlobalFunktionen.DBGet("VeranstaltungID","-.-"))
-	Log("   VeranstaltungID:     " & VERANSTALTUNG_ID)
-	Log("DB-VeranstaltungName:   " & AppGlobalFunktionen.DBGet("VeranstaltungName","-.-"))
-	Log("   VeranstaltungName:   " & AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
-	Log("DB-VeranstaltungDatum:  " & AppGlobalFunktionen.DBGet("VeranstaltungDatum","0"))
-	Log("   VeranstaltungDatum:  " & dprDatum.Text)
-	Log("DB-VeranstaltungAnzahl: " & AppGlobalFunktionen.DBGet("VeranstaltungAnzahl","0"))
-	Log("   VeranstaltungAnzahl: " & AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
 
 End Sub
 
@@ -367,17 +358,17 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 
 	Dim pnlrow As Panel = panel.GetView(0)
 
-	Dim lblDatum As Label = pnlrow.GetView(0)
-	lblDatum.Color = AppGlobalFunktionen.COLORGREEN
-	lblDatum.TextColor = 0xFFFFFFFF
-	lblDatum.Typeface = Typeface.DEFAULT_BOLD
+	Dim lblrowdatum As Label = pnlrow.GetView(0)
+	lblrowdatum.Color = AppGlobalFunktionen.COLORGREEN
+	lblrowdatum.TextColor = 0xFFFFFFFF
+	lblrowdatum.Typeface = Typeface.DEFAULT_BOLD
 
-	Dim lblVeranstaltung As Label = pnlrow.GetView(1)
-	lblVeranstaltung.Color = AppGlobalFunktionen.COLORGREEN
-	lblVeranstaltung.TextColor = 0xFFFFFFFF
-	lblVeranstaltung.Gravity = Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
-	lblVeranstaltung.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
-	lblVeranstaltung.Typeface = Typeface.DEFAULT_BOLD
+	Dim lblrowvstng As Label = pnlrow.GetView(1)
+	lblrowvstng.Color = AppGlobalFunktionen.COLORGREEN
+	lblrowvstng.TextColor = 0xFFFFFFFF
+	lblrowvstng.Gravity = Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
+	lblrowvstng.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
+	lblrowvstng.Typeface = Typeface.DEFAULT_BOLD
 
 	'--------------------------------------------------
 	' Veranstaltungsdaten einlesen
@@ -394,7 +385,7 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		For Each key As String In rootMap.Keys
 			Dim innerMap As Map = rootMap.Get(key)
 
-			Dim item As VeranstaltungsItem
+			Dim item As VERANSTALTUNGSITEM
 			item.Initialize
 			item.ID = key
 			item.Name = innerMap.Get("Name")
@@ -421,10 +412,9 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		'--------------------------------------------------
 		bs.InitializeNewInstance("java.util.BitSet", Array(veranstaltungsliste.Size + 1))
 
-		For Each item As VeranstaltungsItem In veranstaltungsliste
+		For Each item As VERANSTALTUNGSITEM In veranstaltungsliste
 			Dim id As Int = item.ID.Replace("v", "")
 			bs.RunMethod("set", Array(id))
-			'VERANSTALTUNGEN.Put(item.ID, CreateMap("Datum": item.Datum, "Name": item.Name, "Teilnehmerzahl": item.Teilnehmerzahl, "Status": item.Status))
 			VERANSTALTUNGEN.Put(item.ID,item.InnerMap)
 			
 			lstVeranstaltungen.Add(CreateVeranstaltungRow(item.Datum, item.Name),item.ID)
@@ -477,20 +467,20 @@ Private Sub CreateVeranstaltungRow(Datum As String, Name As String) As B4XView
 
 	panel.SetLayoutAnimated(0, 0, 0, lstVeranstaltungen.AsView.Width, row.Height)
 
-	Dim lblDatum As Label = row.GetView(0)
-	lblDatum.Typeface = Typeface.DEFAULT
-	lblDatum.TextColor = AppGlobalFunktionen.COLORBLACK
-	lblDatum.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
+	Dim lblrowDatum As Label = row.GetView(0)
+	lblrowDatum.Typeface = Typeface.DEFAULT
+	lblrowDatum.TextColor = AppGlobalFunktionen.COLORBLACK
+	lblrowDatum.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
 
-	Dim lblVeranstaltung As Label = row.GetView(1)
+	Dim lblrowvstng  As Label = row.GetView(1)
 
-	lblDatum.Text = Datum
-	lblVeranstaltung.Text = Name
+	lblrowDatum.Text = Datum
+	lblrowvstng.Text = Name
 
-	lblVeranstaltung.Gravity = Gravity.LEFT + Gravity.CENTER_VERTICAL
-	lblVeranstaltung.Typeface = Typeface.DEFAULT
-	lblVeranstaltung.TextColor = AppGlobalFunktionen.COLORBLACK
-	lblVeranstaltung.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
+	lblrowvstng.Gravity = Gravity.LEFT + Gravity.CENTER_VERTICAL
+	lblrowvstng.Typeface = Typeface.DEFAULT
+	lblrowvstng.TextColor = AppGlobalFunktionen.COLORBLACK
+	lblrowvstng.Padding = Array As Int(5dip, 5dip, 5dip, 5dip)
 
 	Return panel
 
@@ -538,8 +528,8 @@ Private Sub setzeVeranstaltung(vid As String)
 	dprDatum.Enabled = True
 	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
-	AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, "")
-	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, "")
+	tbxVeranstaltung.Text = ""
+	tbxAnzahl.Text =  ""
 
 	btnAuswahl.Enabled = False
 	btnVerstgDelete.Enabled = False
@@ -570,8 +560,8 @@ Private Sub setzeVeranstaltung(vid As String)
 		DPRDAY = datumspl(0)
 	End If
 	
-	AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, veranstaltung.GetDefault("Name", "unbenannt"))
-	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, veranstaltung.GetDefault("Teilnehmerzahl", AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")))
+	tbxVeranstaltung.Text = veranstaltung.GetDefault("Name", "unbenannt")
+	tbxAnzahl.Text = veranstaltung.GetDefault("Teilnehmerzahl", AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1"))
 
 	If veranstaltung.GetDefault("Status", "offen") = "offen" Then
 		dprDatum.Enabled = True
@@ -609,7 +599,7 @@ Private Sub saveVSTNG
 		VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 	End If
 
-	Dim daten As Map = CreateMap("Datum": dprDatum.Text, "Name": AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung), "Teilnehmerzahl": AppGlobalFunktionen.EditTextGetValue(tbxAnzahl), "Status": "offen")
+	Dim daten As Map = CreateMap("Datum": dprDatum.Text, "Name": tbxVeranstaltung.text, "Teilnehmerzahl": tbxAnzahl.Text, "Status": "offen")
 	Log("datel: " & daten)
 
 	AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & dbkey & ".json?auth=" & AppGlobalFunktionen.GetIdToken
@@ -635,26 +625,13 @@ Private Sub saveDBvstng
 	'im lokalen Datenbestand.
 	Log("Settings-saveDBvstng")
 
-	lblVeranstaltung.Text = AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung)
+	lblVeranstaltung.Text = tbxVeranstaltung.Text
 	lblDatum.Text = dprDatum.Text
-	
-	lblVeranstaltung.Text = "- xxx -"
-	lblDatum.Text = "- xxx -"
 
 	AppGlobalFunktionen.DBPut("VeranstaltungID", VERANSTALTUNG_ID)
-	AppGlobalFunktionen.DBPut("VeranstaltungName", AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
+	AppGlobalFunktionen.DBPut("VeranstaltungName", tbxVeranstaltung.Text)
 	AppGlobalFunktionen.DBPut("VeranstaltungDatum", dprDatum.Text)
-	AppGlobalFunktionen.DBPut("VeranstaltungAnzahl", AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
-	
-	Log("DB-VeranstaltungID:     " & AppGlobalFunktionen.DBGet("VeranstaltungID","-.-"))
-	Log("   VeranstaltungID:     " & VERANSTALTUNG_ID)
-	Log("DB-VeranstaltungName:   " & AppGlobalFunktionen.DBGet("VeranstaltungName","-.-"))
-	Log("   VeranstaltungName:   " & AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
-	Log("DB-VeranstaltungDatum:  " & AppGlobalFunktionen.DBGet("VeranstaltungDatum","0"))
-	Log("   VeranstaltungDatum:  " & dprDatum.Text)
-	Log("DB-VeranstaltungAnzahl: " & AppGlobalFunktionen.DBPut("VeranstaltungAnzahl","0"))
-	Log("   VeranstaltungAnzahl: " & AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
-	
+	AppGlobalFunktionen.DBPut("VeranstaltungAnzahl", tbxAnzahl.Text)
 
 End Sub
 
@@ -722,9 +699,9 @@ Private Sub pruefeInhalt
 	btnAuswahl.Enabled = False
 	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGREY
 
-	If AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung).Trim <> "" Then
-		If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then
-			Dim anzahlplaetze As Int = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)
+	If tbxVeranstaltung.text.Trim <> "" Then
+		If IsNumber(tbxAnzahl.text) Then
+			Dim anzahlplaetze As Int = tbxAnzahl.text
 			If anzahlplaetze > 0 Then
 				btnVerstgSpeichern.Enabled = True
 				btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
@@ -748,11 +725,11 @@ Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 			Dim panelzeile As B4XView = lstVeranstaltungen.GetPanel(alterindex)
 			Dim basispanel As B4XView = panelzeile.GetView(0)
 			
-			Dim lblDatum As Label = basispanel.GetView(0)
-			lblDatum.Color = Colors.Transparent
+			Dim lblrowdatum As Label = basispanel.GetView(0)
+			lblrowdatum.Color = Colors.Transparent
 
-			Dim lblVeranstaltung As Label = basispanel.GetView(1)
-			lblVeranstaltung.Color = Colors.Transparent
+			Dim lblrowvstng As Label = basispanel.GetView(1)
+			lblrowvstng.Color = Colors.Transparent
 		End If
 	End If
 
@@ -763,11 +740,11 @@ Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 	Dim panelzeile As B4XView = lstVeranstaltungen.GetPanel(index)
 	Dim basispanel As B4XView = panelzeile.GetView(0)
 
-	Dim lblDatum As Label =  basispanel.GetView(0)
-	lblDatum.Color = AppGlobalFunktionen.COLORORANGE
+	Dim lblrowdatum As Label =  basispanel.GetView(0)
+	lblrowdatum.Color = AppGlobalFunktionen.COLORORANGE
 
-	Dim lblVeranstaltung As Label = basispanel.GetView(1)
-	lblVeranstaltung.Color = AppGlobalFunktionen.COLORORANGE
+	Dim lblrowvstng As Label = basispanel.GetView(1)
+	lblrowvstng.Color = AppGlobalFunktionen.COLORORANGE
 	
 	VERANSTALTUNG_LST_ID = VstngID
 	setzeVeranstaltung(VstngID)
@@ -878,7 +855,7 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 
 			Dim innerMap As Map = rootMap.Get(key)
 
-			Dim item As PersonItem
+			Dim item As PERSONITEM
 			item.Initialize
 			item.ID = key
 			item.Name = innerMap.Get("Name")
@@ -902,7 +879,7 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 		'--------------------------------------------------
 		bs.InitializeNewInstance("java.util.BitSet", Array(teilnehmerliste.Size + 1))
 
-		For Each item As PersonItem In teilnehmerliste
+		For Each item As PERSONITEM In teilnehmerliste
 
 			Dim id As Int = item.ID.Replace("t", "")
 
@@ -973,13 +950,13 @@ Private Sub setzeTeilnehmer(tid As String)
 
 	disableTLN
 
-	AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, "")
+	tbxTeilnehmer.Text =  ""
 
 	If tid = "t0" Then 
-		AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, "")
+		tbxTeilnehmer.Text = ""
 		AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, True)
 	Else
-		AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, TEILNEHMER.Get(tid))
+		tbxTeilnehmer.Text = TEILNEHMER.Get(tid)
 		enableTLN
 	End If
 	
@@ -1261,13 +1238,13 @@ Private Sub dprDatum_Click
 				'tbxVeranstaltung.Tag = "unbenannt"
 				'tbxAnzahl.Tag = AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")
 				
-				AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, "unbenannt")
-				AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, "1")
+				tbxVeranstaltung.Text =  "unbenannt"
+				tbxAnzahl.Text = "1"
 				
 				enableVSTNG
 
 				Dim anzahlplaetze As Int = 0
-				If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then anzahlplaetze = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)
+				If IsNumber(tbxAnzahl.text) Then anzahlplaetze = tbxAnzahl.text
 				If anzahlplaetze > 0 Then
 					btnVerstgSpeichern.Enabled = True
 					btnVerstgSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
@@ -1331,8 +1308,8 @@ Private Sub btnVerstgSpeichern_Click
 	startTimer
 
 	Dim neueplatzanzahl As Int = 0
-	If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then
-		neueplatzanzahl = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)
+	If IsNumber(tbxAnzahl.Text) Then
+		neueplatzanzahl = tbxAnzahl.Text
 	End If
 
 	Dim bisherigeplatzanzahl As Int = 0
@@ -1358,6 +1335,8 @@ Private Sub btnVerstgSpeichern_Click
 		If res = DialogResponse.POSITIVE Then
 			saveVSTNG
 			startTimer
+		Else
+			tbxAnzahl.Text = bisherigeplatzanzahl
 		End If
 
 	Else
@@ -1373,7 +1352,7 @@ Private Sub tbxVeranstaltung_FocusChanged(HasFocus As Boolean)
 	Log("Settings-tbxVeranstaltung_FocusChanged")
 
 	If HasFocus Then
-		tbxVeranstaltung.SelectionStart = AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung).Length
+		tbxVeranstaltung.SelectionStart = tbxVeranstaltung.text.Length
 	End If
 
 End Sub
@@ -1402,7 +1381,7 @@ Private Sub tbxAnzahl_FocusChanged(HasFocus As Boolean)
 	Log("Settings-tbxAnzahl_FocusChanged")
 
 	If HasFocus Then
-		tbxAnzahl.SelectionStart = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl).Length
+		tbxAnzahl.SelectionStart = tbxAnzahl.Text.Length
 	End If
 
 End Sub
@@ -1417,14 +1396,14 @@ Private Sub tbxAnzahl_TextChanged(Old As String, New As String)
 	DOCHANGE = False
 
 	If tbxAnzahl.Enabled Then
-		If IsNumber(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl)) Then
-			Dim wert As Int = Abs(AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
-			AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, wert) 
+		If IsNumber(tbxAnzahl.text) Then
+			Dim wert As Int = Abs(tbxAnzahl.text)
+			tbxAnzahl.Text = wert
 		End If
 
 		pruefeInhalt
 
-		tbxAnzahl.SelectionStart = AppGlobalFunktionen.EditTextGetValue(tbxAnzahl).Length
+		tbxAnzahl.SelectionStart = tbxAnzahl.Text.Length
 
 	End If
 

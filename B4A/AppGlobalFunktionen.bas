@@ -242,38 +242,13 @@ Public Sub EditTextEnabled(et As EditText, enabled As Boolean)
 	et.Enabled = enabled
 	
 	If enabled Then
-'		If et.Tag <> Null Then
-'			et.Text = et.Tag
-'		End If
 		et.TextColor = COLORGREEN
 	Else	
-'		et.Tag = et.Text
-'		et.Text = ""
 		et.TextColor = COLORGREY 
 	End If
 	
 End Sub
 
-Public Sub EditTextGetValue(et As EditText) As String
-	' Liefert immer den fachlichen Inhalt eines EditText.
-	
-	'If et.Enabled Then
-		Return et.Text
-	'Else
-	'	Return et.Tag
-	'End If
-
-End Sub
-
-Public Sub EditTextSetValue(et As EditText, value As String)
-	' Setzt immer den fachlichen Wert des EditText.
-	'If et.Enabled Then
-		et.Text = value
-	'Else
-	'	et.Tag = value
-	'End If
-
-End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
 ' Allgemeine Hilfsfunktionen
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
