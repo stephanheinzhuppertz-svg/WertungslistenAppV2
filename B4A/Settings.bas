@@ -442,11 +442,12 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 		setzeVeranstaltung("v0")
 
 	Else
-		VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltunID","v0")
+		VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID","v0")
 		If VERANSTALTUNG_ID <> "v0" Then
 			lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
 		Else
 			Dim idx As String = "v" & (freieid -1)
+			VERANSTALTUNG_ID = idx
 			lstViewVeranstaltung_markiereZeile(idx)
 		End If
 
@@ -809,6 +810,38 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 	TEILNEHMERINDEX.Clear
 	TEILNEHMER.Initialize
 
+	Dim bs As JavaObject
+	bs.InitializeNewInstance("java.util.BitSet", Array(1))
+
+	'--------------------------------------------------
+	' Kopfzeile Teilnehmerliste
+	'--------------------------------------------------
+	Dim panel As B4XView
+
+	panel = CreateTeilnehmerRow("Teilnehmer", False)
+	lstTeilnehmer.Add(panel, 0)
+
+	Dim pnlrow As Panel = panel.GetView(0)
+
+	Dim lblName As Label = pnlrow.GetView(0)
+	lblName.Color = AppGlobalFunktionen.COLORGREEN
+	lblName.TextColor = AppGlobalFunktionen.COLORWhite
+	lblName.Typeface = Typeface.DEFAULT_BOLD
+	lblName.Gravity = Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
+
+	'--------------------------------------------------
+	' Virtuellen Teilnehmer immer anlegen
+	'--------------------------------------------------
+	panel = CreateTeilnehmerRow("< neuer Teilnehmer >", False)
+	lstTeilnehmer.Add(panel, "t0")
+	TEILNEHMERINDEX.Put("t0", lstTeilnehmer.Size - 1)
+
+	Dim row As Panel = panel.GetView(0)
+
+	Dim lblteilnehmer As Label = row.GetView(0)
+	lblteilnehmer.TextColor = AppGlobalFunktionen.COLORBLUE
+	lblteilnehmer.Typeface = Typeface.CreateNew(Typeface.DEFAULT, Typeface.STYLE_BOLD_ITALIC)
+
 	'--------------------------------------------------
 	' Teilnehmerdaten aus JSON einlesen
 	'--------------------------------------------------
@@ -823,6 +856,7 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 		teilnehmerliste.Initialize
 
 		For Each key As String In rootMap.Keys
+
 			Dim innerMap As Map = rootMap.Get(key)
 
 			Dim item As PersonItem
@@ -831,6 +865,7 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 			item.Name = innerMap.Get("Name")
 
 			teilnehmerliste.Add(item)
+
 		Next
 
 		'--------------------------------------------------
@@ -839,51 +874,33 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 		teilnehmerliste.SortTypeCaseInsensitive("Name", True)
 
 		'--------------------------------------------------
-		' Kopfzeile Teilnehmerliste
+		' Kopfzeile aktualisieren
 		'--------------------------------------------------
-		Dim panel As B4XView
-
-		panel = CreateTeilnehmerRow("Teilnehmer (" & teilnehmerliste.Size & ")", False )
-		lstTeilnehmer.Add(panel, 0)
-
-		Dim pnlrow As Panel = panel.GetView(0)
-		Dim lblName As Label = pnlrow.GetView(0)
-		lblName.Color = AppGlobalFunktionen.COLORGREEN
-		lblName.TextColor = AppGlobalFunktionen.COLORWhite
-		lblName.Typeface = Typeface.DEFAULT_BOLD
-		lblName.Gravity = Gravity.CENTER_HORIZONTAL + Gravity.CENTER_VERTICAL
-
-		'--------------------------------------------------
-		' Virtuellen Teilnehmer anlegen
-		'--------------------------------------------------
-		panel = CreateTeilnehmerRow("< neuer Teilnehmer >", False)
-		lstTeilnehmer.Add(panel, "t0")
-		TEILNEHMERINDEX.Put("t0", lstTeilnehmer.Size - 1)
-
-		Dim row As Panel = panel.GetView(0)
-
-		Dim lblteilnehmer As Label = row.GetView(0)
-		lblteilnehmer.TextColor = AppGlobalFunktionen.COLORBLUE
-		lblteilnehmer.Typeface = Typeface.CreateNew(Typeface.DEFAULT, Typeface.STYLE_BOLD_ITALIC)
+		lblName.Text = "Teilnehmer (" & teilnehmerliste.Size & ")"
 
 		'--------------------------------------------------
 		' Teilnehmer übernehmen
-		' Gleichzeitig:
-		' - BitSet für freie ID pflegen
-		' - TEILNEHMER-Map aufbauen
-		' - ListView füllen
-		' - Index aufbauen
 		'--------------------------------------------------
-		Dim bs As JavaObject
 		bs.InitializeNewInstance("java.util.BitSet", Array(teilnehmerliste.Size + 1))
 
 		For Each item As PersonItem In teilnehmerliste
+
 			Dim id As Int = item.ID.Replace("t", "")
+
 			bs.RunMethod("set", Array(id))
 
 			TEILNEHMER.Put(item.ID, item.Name)
-			lstTeilnehmer.Add(CreateTeilnehmerRow(item.Name, lstTeilnehmer.Size Mod 2 <> 0), item.ID)
-			TEILNEHMERINDEX.Put(item.ID, lstTeilnehmer.Size - 1)
+
+			lstTeilnehmer.Add( _
+				CreateTeilnehmerRow( _
+					item.Name, _
+					lstTeilnehmer.Size Mod 2 <> 0), _
+				item.ID)
+
+			TEILNEHMERINDEX.Put( _
+				item.ID, _
+				lstTeilnehmer.Size - 1)
+
 		Next
 
 	End If
@@ -939,15 +956,13 @@ Private Sub setzeTeilnehmer(tid As String)
 
 	AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, "")
 
-	If tid = "t0" Then Return
-
-	DOCHANGE = False
-	AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, TEILNEHMER.Get(tid))
-	DOCHANGE = True
-			
-	'lstViewTeilnehmer_markiereZeile(tid)
-	
-	enableTLN
+	If tid = "t0" Then 
+		AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, "")
+		AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, True)
+	Else
+		AppGlobalFunktionen.EditTextSetValue(tbxTeilnehmer, TEILNEHMER.Get(tid))
+		enableTLN
+	End If
 	
 	tbxTeilnehmer.RequestFocus
 
@@ -1074,7 +1089,7 @@ Private Sub ExecuteHttp(method As String, url As String, payload As String)
 	Wait For (jobhttp) JobDone(jobhttp As HttpJob)
 
 	If jobhttp.Success Then
-		VerarbeiteFirebaseAntwort(datentyp, url, jobhttp.GetString)
+		GotHttp(datentyp, url, jobhttp.GetString)
 
 	Else
 		If jobhttp.ErrorMessage.ToLowerCase.Contains("unable to resolve") _
@@ -1096,10 +1111,10 @@ Private Sub ExecuteHttp(method As String, url As String, payload As String)
 
 End Sub
 
-Private Sub VerarbeiteFirebaseAntwort(datentyp As String, requrl As String, responsecontent As String)
+Private Sub GotHttp(datentyp As String, requrl As String, responsecontent As String)
 
 	'Verarbeitet die Antworten der Datenbankabfragen.
-	Log("Settings-VerarbeiteFirebaseAntwort")
+	Log("Settings-GotHttp")
 	Log($"datentyp: ${datentyp}, responsecontent: ${responsecontent}"$)
 
 
@@ -1133,6 +1148,7 @@ Private Sub VerarbeiteFirebaseAntwort(datentyp As String, requrl As String, resp
 			Log("delTeilnehmer")
 			DBDATENTYP = ""
 			TEILNEHMER_ID = "t0"
+			TEILNEHMER_LST_ID = ""
 			holeTLN
 
 		Case "delVeranstaltung"
@@ -1141,6 +1157,7 @@ Private Sub VerarbeiteFirebaseAntwort(datentyp As String, requrl As String, resp
 
 			If VERANSTALTUNG_ID = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0") Then
 				VERANSTALTUNG_ID = "v0"
+				VERANSTALTUNG_LST_ID = ""
 				AppGlobalFunktionen.DBPut("VeranstaltungID", "v0")
 			End If
 
@@ -1428,11 +1445,8 @@ Private Sub btnTLNDelete_Click
 	Wait For Msgbox_Result(res As Int)
 
 	If res = DialogResponse.POSITIVE Then
-
 		delTLN(TEILNEHMER_ID)
-
 		startTimer
-
 	End If
 
 End Sub

@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,delWertungsliste,638,0,Settings,disableVSTNG,277,0,Settings,ErzeugeVeranstaltungsliste,431,0,Settings,enableTLN,773,0,Settings,ErzeugeTeilnehmerliste,790,0,Settings,lstVeranstaltungen_ItemClick,1157,0,Settings,lstViewVeranstaltung_markiereZeile,733,0,Settings,lstTeilnehmer_ItemClick,1399,0,Settings,lstViewTeilnehmer_markiereZeile,1042,0,Settings,setzeTeilnehmer,934,2
+NavigationStack=Settings,tbxTeilnehmer_TextChanged,1629,0,Settings,CreateTeilnehmerRow,922,0,Settings,saveDBvstng,631,0,Settings,ErzeugeTeilnehmerliste,841,0,Settings,lstViewVeranstaltung_markiereZeile,710,0,Settings,btnVerstgDelete_Click,1289,0,Settings,delWertungsliste,641,0,Settings,delVeranstaltung,674,2,Settings,ErzeugeVeranstaltungsliste,436,1,Settings,GotHttp,1151,0
 SelectedBuild=0
 VisibleModules=5,3,1,2
