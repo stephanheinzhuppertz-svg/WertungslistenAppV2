@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=Settings,setzeOffline,257,0,Settings,saveVSTNG,586,2,B4XMainPage,btnFyeo_Click,281,0,B4XMainPage,TextBoxPassword_TextChanged,268,0,B4XMainPage,CheckLoginButtonState,272,0,Settings,saveDBvstng,617,3,Settings,Initialize,92,0,Settings,ErzeugeTeilnehmerliste,870,0,Settings,ErzeugeVeranstaltungsliste,411,0,Settings,Class_Globals,14,2
+NavigationStack=Settings,setzeOffline,257,0,Settings,saveVSTNG,586,2,B4XMainPage,btnFyeo_Click,281,0,B4XMainPage,TextBoxPassword_TextChanged,268,0,B4XMainPage,CheckLoginButtonState,272,0,Settings,saveDBvstng,617,3,Settings,Initialize,92,0,Settings,ErzeugeTeilnehmerliste,870,0,Settings,ErzeugeVeranstaltungsliste,411,0,Settings,Class_Globals,70,6,Settings,lstTeilnehmer_ItemClick,1370,0
 SelectedBuild=0
 VisibleModules=5,1,3

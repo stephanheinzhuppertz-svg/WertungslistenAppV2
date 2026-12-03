@@ -24,11 +24,11 @@ Sub Class_Globals
 	' --------------------------------------------------
 	' Veranstaltungsverwaltung
 	' --------------------------------------------------
-	Private VERANSTALTUNG_ID As String = "v0"
+	Private VERANSTALTUNG_ID     As String = "v0"
 	Private VERANSTALTUNG_NEU_ID As String = "v1"
 	Private VERANSTALTUNG_LST_ID As String = ""
 
-	Private TEILNEHMER_ID As String = "t0"
+	Private TEILNEHMER_ID As String     = "t0"
 	Private TEILNEHMER_NEU_ID As String = "t1"
 	Private TEILNEHMER_LST_ID As String = ""
 	
@@ -66,7 +66,7 @@ Sub Class_Globals
 	Private pnlTeilnehmer As Panel
 
 	' --------------------------------------------------
-	' Nicht sichtbare Komponenten
+	' Timer für Screen-Saver
 	' --------------------------------------------------
 	Private SCREENOFF As Timer
 
@@ -97,7 +97,6 @@ Sub Class_Globals
 End Sub
 
 Public Sub Initialize
-
 	'Initialisiert die Datenstrukturen und Standardwerte der Settings-Seite.
 	Log("Settings-Initialize")
 
@@ -116,7 +115,6 @@ Public Sub Initialize
 End Sub
 
 Private Sub B4XPage_Created(Root1 As B4XView)
-
     'Erzeugt die Seite, lädt die Layouts und speichert die Standardgrößen
     'der beiden CustomListViews für spätere Layoutanpassungen.
 	Log("Settings-B4XPage_Created")
@@ -134,7 +132,6 @@ Private Sub B4XPage_Created(Root1 As B4XView)
 End Sub
 
 Private Sub B4XPage_Appear
-
     'Stellt den ursprünglichen Initialisierungsablauf
     'des Settings-Screens wieder her.
 	Log("Settings-B4XPage_Appear")
@@ -164,7 +161,6 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub B4XPage_CloseRequest As ResumableSub
-
 	'Stoppt den Bildschirmschoner-Timer und sichert den aktuellen Status
 	'bevor die Seite geschlossen wird.
 	Log("Settings-B4XPage_CloseRequest")
@@ -187,14 +183,6 @@ End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
 ' Allgemeine Hilfsfunktionen
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
-'Private Sub HideKeyboard
-'	'Blendet die Bildschirmtastatur aus.
-'	Log("Settings-HideKeyboard")
-'
-'	Dim phone As Phone
-'	phone.HideKeyboard(B4XPages.GetNativeParent(Me))
-'End Sub
-
 Private Sub UpdateLayout
 	'Passt die Höhen der Listen und die Positionen
 	'der nachfolgenden Bereiche dynamisch an.
@@ -336,7 +324,6 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 	'Erzeugt die Anzeige der Veranstaltungsliste und
 	'ermittelt die nächste freie Veranstaltungs-ID.
 	Log("Settings-ErzeugeVeranstaltungsliste")
-	Log("response: " & response)
 
 	'--------------------------------------------------
 	' Veranstaltungsliste vorbereiten
@@ -428,8 +415,6 @@ Private Sub ErzeugeVeranstaltungsliste(response As String)
 	'--------------------------------------------------
 	Dim freieid As Int = bs.RunMethod("nextClearBit", Array(1))
 	VERANSTALTUNG_NEU_ID = "v" & freieid
-
-	Log("VERANSTALTUNG_NEU_ID: " & VERANSTALTUNG_NEU_ID)
 
 	'--------------------------------------------------
 	' Aktuelle Auswahl markieren
@@ -600,7 +585,6 @@ Private Sub saveVSTNG
 	End If
 
 	Dim daten As Map = CreateMap("Datum": dprDatum.Text, "Name": tbxVeranstaltung.text, "Teilnehmerzahl": tbxAnzahl.Text, "Status": "offen")
-	Log("datel: " & daten)
 
 	AKTUELLEWEBURL = AppGlobalFunktionen.URLVERANSTALTUNGEN & "/" & dbkey & ".json?auth=" & AppGlobalFunktionen.GetIdToken
 
@@ -714,7 +698,6 @@ End Sub
 Private Sub lstViewVeranstaltung_markiereZeile(VstngID As String)
 	'Markiert eine Zeile in der Veranstaltungsliste.
 	Log("Settings-lstViewVeranstaltung_markiereZeile")
-	Log($"VstngID: ${VstngID}, VERANSTALTUNG_LST_ID: ${VERANSTALTUNG_LST_ID}"$)
 	
 	If VstngID = "v0" Then Return
 	
@@ -795,9 +778,7 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 	'Lädt die Teilnehmerdaten aus der Datenbank,
 	'sortiert die Anzeige alphabetisch und ermittelt
 	'die nächste freie Teilnehmer-ID.
-
 	Log("Settings-ErzeugeTeilnehmerliste")
-	Log("response: " & response)
 
 	'--------------------------------------------------
 	' Teilnehmerliste vorbereiten
@@ -880,23 +861,11 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 		bs.InitializeNewInstance("java.util.BitSet", Array(teilnehmerliste.Size + 1))
 
 		For Each item As PERSONITEM In teilnehmerliste
-
 			Dim id As Int = item.ID.Replace("t", "")
-
 			bs.RunMethod("set", Array(id))
-
 			TEILNEHMER.Put(item.ID, item.Name)
-
-			lstTeilnehmer.Add( _
-				CreateTeilnehmerRow( _
-					item.Name, _
-					lstTeilnehmer.Size Mod 2 <> 0), _
-				item.ID)
-
-			TEILNEHMERINDEX.Put( _
-				item.ID, _
-				lstTeilnehmer.Size - 1)
-
+			lstTeilnehmer.Add(CreateTeilnehmerRow(item.Name, lstTeilnehmer.Size Mod 2 <> 0), item.ID)
+			TEILNEHMERINDEX.Put(item.ID, lstTeilnehmer.Size - 1)
 		Next
 
 	End If
@@ -906,8 +875,6 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 	'--------------------------------------------------
 	Dim freieid As Int = bs.RunMethod("nextClearBit", Array(1))
 	TEILNEHMER_NEU_ID = "t" & freieid
-
-	Log("TEILNEHMER_NEU_ID: " & TEILNEHMER_NEU_ID)
 
 	'--------------------------------------------------
 	' Aktuelle Auswahl markieren
@@ -919,7 +886,6 @@ Private Sub ErzeugeTeilnehmerliste(response As String)
 End Sub
 
 Private Sub CreateTeilnehmerRow(Name As String, grey As Boolean) As B4XView
-
 	'Erzeugt eine Zeile für die Teilnehmerliste.
 	Log("Settings-CreateTeilnehmerRow")
 
@@ -1029,7 +995,7 @@ End Sub
 Private Sub lstViewTeilnehmer_markiereZeile(TeilnehmerID As String)
 	'Markiert eine Zeile in der Teilnehmerliste.
 	Log("Settings-lstViewTeilnehmer_markiereZeile")
-	Log($"TeilnehmerID: ${TeilnehmerID}, TEILNEHMER_LST_ID: ${TEILNEHMER_LST_ID}"$)
+	''Log($"TeilnehmerID: ${TeilnehmerID}, TEILNEHMER_LST_ID: ${TEILNEHMER_LST_ID}"$)
 
 	' alte Markierung entfernen
 	If TEILNEHMER_LST_ID <> "" Then
@@ -1108,11 +1074,8 @@ Private Sub ExecuteHttp(method As String, url As String, payload As String)
 End Sub
 
 Private Sub GotHttp(datentyp As String, requrl As String, responsecontent As String)
-
 	'Verarbeitet die Antworten der Datenbankabfragen.
 	Log("Settings-GotHttp")
-	Log($"datentyp: ${datentyp}, responsecontent: ${responsecontent}"$)
-
 
 	Select datentyp
 		Case "Teilnehmer"
@@ -1177,7 +1140,6 @@ End Sub
 Private Sub lstVeranstaltungen_ItemClick(Position As Int, Value As Object)
 	'Übernimmt die ausgewählte Veranstaltung.
 	Log("Settings-lstVeranstaltungen_ItemClick")
-	Log($"Position: ${Position}, Value: ${Value}"$)
 	
 	VERANSTALTUNG_ID = Value
 	lstViewVeranstaltung_markiereZeile(VERANSTALTUNG_ID)
@@ -1234,10 +1196,6 @@ Private Sub dprDatum_Click
 				VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 				disableVSTNG
 				
-				''Neue Standardwerte im Tag hinterlegen, da deaktivierte EditText-Felder ihren Inhalt im Tag speichern.
-				'tbxVeranstaltung.Tag = "unbenannt"
-				'tbxAnzahl.Tag = AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")
-				
 				tbxVeranstaltung.Text =  "unbenannt"
 				tbxAnzahl.Text = "1"
 				
@@ -1266,14 +1224,12 @@ Private Sub btnAuswahl_Click
 	Log("Settings-btnAuswahl_Click")
 
 	SCREENOFF.Enabled = False
-	''VERANSTALTUNG_ID = WEBVIEWVERANSTALTUNG_ID
 	saveDBvstng
 	CloseSettings
 
 End Sub
 
 Private Sub btnVerstgDelete_Click
-
 	'Löscht die aktuell ausgewählte Veranstaltung
 	'nach Bestätigung durch den Benutzer.
 	Log("Settings-btnVerstgDelete_Click")
@@ -1290,7 +1246,6 @@ Private Sub btnVerstgDelete_Click
         True)
 
 	Wait For Msgbox_Result(res As Int)
-	Log("DialogResponse = " & res)
 
 	If res = DialogResponse.POSITIVE Then
 		Log("DialogResponse.POSITIVE")
@@ -1419,7 +1374,6 @@ End Sub
 Private Sub lstTeilnehmer_ItemClick (Index As Int, Value As Object)
 	'Übernimmt den ausgewählten Teilnehmer.
 	Log("Settings-lstTeilnehmer_ItemClick")
-	Log($"Index: ${Index}, Value: ${Value}"$)
 
 	TEILNEHMER_ID = Value
 	lstViewTeilnehmer_markiereZeile(TEILNEHMER_ID)
