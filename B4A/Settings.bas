@@ -68,7 +68,7 @@ Sub Class_Globals
 	' --------------------------------------------------
 	' Nicht sichtbare Komponenten
 	' --------------------------------------------------
-	Private UHRZEIT As Timer
+	Private SCREENOFF As Timer
 
 	' --------------------------------------------------
 	' Lokale Datenhaltung
@@ -107,7 +107,7 @@ Public Sub Initialize
 	TEILNEHMER.Initialize
 	TEILNEHMERINDEX.Initialize
 
-	UHRZEIT.Initialize("Uhrzeit", 300000)
+	SCREENOFF.Initialize("SCREENOFF", 300000)
 
 	DPRYEAR = DateTime.GetYear(DateTime.Now)
 	DPRMONTH = DateTime.GetMonth(DateTime.Now)
@@ -169,32 +169,31 @@ Private Sub B4XPage_CloseRequest As ResumableSub
 	'bevor die Seite geschlossen wird.
 	Log("Settings-B4XPage_CloseRequest")
 
-	UHRZEIT.Enabled = False
+	SCREENOFF.Enabled = False
 
 	Return True
 
 End Sub
 
 Private Sub CloseSettings
-
 	'Beendet die Settings-Seite und übernimmt den aktuellen Status
 	'in die MainPage.
 	Log("Settings-CloseSettings")
 
-	UHRZEIT.Enabled = False
-	B4XPages.ClosePage(Me)
+	SCREENOFF.Enabled = False
+	'B4XPages.ClosePage(Me)
 
 End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
 ' Allgemeine Hilfsfunktionen
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
-Private Sub HideKeyboard
-	'Blendet die Bildschirmtastatur aus.
-	Log("Settings-HideKeyboard")
-
-	Dim phone As Phone
-	phone.HideKeyboard(B4XPages.GetNativeParent(Me))
-End Sub
+'Private Sub HideKeyboard
+'	'Blendet die Bildschirmtastatur aus.
+'	Log("Settings-HideKeyboard")
+'
+'	Dim phone As Phone
+'	phone.HideKeyboard(B4XPages.GetNativeParent(Me))
+'End Sub
 
 Private Sub UpdateLayout
 	'Passt die Höhen der Listen und die Positionen
@@ -227,18 +226,18 @@ Private Sub startTimer
 	'Startet den Inaktivitäts-Timer neu.
 	Log("Settings-startTimer")
 
-	UHRZEIT.Enabled = False
-	UHRZEIT.Interval = 1000 * 300
-	UHRZEIT.Enabled = True
+	SCREENOFF.Enabled = False
+	SCREENOFF.Interval = 1000 * 300
+	SCREENOFF.Enabled = True
 
 End Sub
 
-Private Sub Uhrzeit_Tick
+Private Sub SCREENOFF_Tick
 	'Öffnet nach Ablauf der Inaktivitätszeit
 	'den Bildschirmschoner.
-	Log("Settings-Uhrzeit_Tick")
+	Log("Settings-SCREENOFF_Tick")
 
-	UHRZEIT.Enabled = False
+	SCREENOFF.Enabled = False
 	B4XPages.ShowPage("ScreenSaver")
 
 End Sub
@@ -254,6 +253,15 @@ Private Sub setzeHeaderfromDB
 	lblVerein.Text = AppGlobalFunktionen.DBGet("Bezeichnung", "- nicht gesetzt -")
 	lblVeranstaltung.Text = AppGlobalFunktionen.DBGet("VeranstaltungName", "- nicht gesetzt -")
 	lblDatum.Text = AppGlobalFunktionen.DBGet("VeranstaltungDatum", "- nicht gesetzt -")
+	
+	Log("DB-VeranstaltungID:     " & AppGlobalFunktionen.DBGet("VeranstaltungID","-.-"))
+	Log("   VeranstaltungID:     " & VERANSTALTUNG_ID)
+	Log("DB-VeranstaltungName:   " & AppGlobalFunktionen.DBGet("VeranstaltungName","-.-"))
+	Log("   VeranstaltungName:   " & AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
+	Log("DB-VeranstaltungDatum:  " & AppGlobalFunktionen.DBGet("VeranstaltungDatum","0"))
+	Log("   VeranstaltungDatum:  " & dprDatum.Text)
+	Log("DB-VeranstaltungAnzahl: " & AppGlobalFunktionen.DBGet("VeranstaltungAnzahl","0"))
+	Log("   VeranstaltungAnzahl: " & AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
 
 End Sub
 
@@ -530,14 +538,14 @@ Private Sub setzeVeranstaltung(vid As String)
 	dprDatum.Enabled = True
 	dprDatum.TextColor = AppGlobalFunktionen.COLORGREEN
 
-	'tbxVeranstaltung.Text = ""
-	'tbxAnzahl.Text = ""
 	AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, "")
 	AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, "")
 
 	btnAuswahl.Enabled = False
 	btnVerstgDelete.Enabled = False
 	btnVerstgSpeichern.Enabled = False
+	
+	lblClosed.Visible = False
 
 	btnAuswahl.TextColor = AppGlobalFunktionen.COLORGrey
 	btnVerstgDelete.TextColor = AppGlobalFunktionen.COLORGrey
@@ -571,8 +579,6 @@ Private Sub setzeVeranstaltung(vid As String)
 
 		AppGlobalFunktionen.EditTextEnabled(tbxVeranstaltung, True)
 		AppGlobalFunktionen.EditTextEnabled(tbxAnzahl, True)
-
-		lblClosed.Visible = False
 
 	Else
 		dprDatum.Enabled = False
@@ -631,11 +637,24 @@ Private Sub saveDBvstng
 
 	lblVeranstaltung.Text = AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung)
 	lblDatum.Text = dprDatum.Text
+	
+	lblVeranstaltung.Text = "- xxx -"
+	lblDatum.Text = "- xxx -"
 
 	AppGlobalFunktionen.DBPut("VeranstaltungID", VERANSTALTUNG_ID)
 	AppGlobalFunktionen.DBPut("VeranstaltungName", AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
 	AppGlobalFunktionen.DBPut("VeranstaltungDatum", dprDatum.Text)
 	AppGlobalFunktionen.DBPut("VeranstaltungAnzahl", AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
+	
+	Log("DB-VeranstaltungID:     " & AppGlobalFunktionen.DBGet("VeranstaltungID","-.-"))
+	Log("   VeranstaltungID:     " & VERANSTALTUNG_ID)
+	Log("DB-VeranstaltungName:   " & AppGlobalFunktionen.DBGet("VeranstaltungName","-.-"))
+	Log("   VeranstaltungName:   " & AppGlobalFunktionen.EditTextGetValue(tbxVeranstaltung))
+	Log("DB-VeranstaltungDatum:  " & AppGlobalFunktionen.DBGet("VeranstaltungDatum","0"))
+	Log("   VeranstaltungDatum:  " & dprDatum.Text)
+	Log("DB-VeranstaltungAnzahl: " & AppGlobalFunktionen.DBPut("VeranstaltungAnzahl","0"))
+	Log("   VeranstaltungAnzahl: " & AppGlobalFunktionen.EditTextGetValue(tbxAnzahl))
+	
 
 End Sub
 
@@ -1238,9 +1257,12 @@ Private Sub dprDatum_Click
 				VERANSTALTUNG_ID = VERANSTALTUNG_NEU_ID
 				disableVSTNG
 				
-				'Neue Standardwerte im Tag hinterlegen, da deaktivierte EditText-Felder ihren Inhalt im Tag speichern.
-				tbxVeranstaltung.Tag = "unbenannt"
-				tbxAnzahl.Tag = AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")
+				''Neue Standardwerte im Tag hinterlegen, da deaktivierte EditText-Felder ihren Inhalt im Tag speichern.
+				'tbxVeranstaltung.Tag = "unbenannt"
+				'tbxAnzahl.Tag = AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1")
+				
+				AppGlobalFunktionen.EditTextSetValue(tbxVeranstaltung, "unbenannt")
+				AppGlobalFunktionen.EditTextSetValue(tbxAnzahl, "1")
 				
 				enableVSTNG
 
@@ -1266,7 +1288,7 @@ Private Sub btnAuswahl_Click
     'Öffnet die Auswahl der Veranstaltungen.
 	Log("Settings-btnAuswahl_Click")
 
-	UHRZEIT.Enabled = False
+	SCREENOFF.Enabled = False
 	''VERANSTALTUNG_ID = WEBVIEWVERANSTALTUNG_ID
 	saveDBvstng
 	CloseSettings
