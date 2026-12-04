@@ -56,7 +56,7 @@ Sub Class_Globals
 	Private lvwVereine As ListView
 	
 	' --- Nicht-sichtbare Komponenten ---
-	Private Uhrzeit As Timer
+	Private SCREENOFF As Timer
 	Private ion As Object ' Für ActivityResult (CONFIRM_DEVICE_CREDENTIAL)
 
 
@@ -65,7 +65,7 @@ End Sub
 Public Sub Initialize
 	VereineAndKeys.Initialize
 	Status.Initialize
-	Uhrzeit.Initialize("Uhrzeit", 60000)
+	SCREENOFF.Initialize("SCREENOFF", 60000)
 	AppGlobalFunktionen.LoadTinyDB
 End Sub
 
@@ -87,7 +87,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	BuildUI
 	
 	' --- Logik aus Screen1.Initialize ---
-	Uhrzeit.Enabled = False
+	SCREENOFF.Enabled = False
 	refreshToken = AppGlobalFunktionen.DBGet("refreshToken", "")
 	idToken = AppGlobalFunktionen.DBGet("idToken", "")
 	
@@ -301,7 +301,7 @@ Private Sub lvwVereine_ItemClick (Position As Int, Value As Object)
 End Sub
 
 Private Sub btnVnOK_Click
-	Uhrzeit.Enabled = False
+	SCREENOFF.Enabled = False
 	If selectedVereinIndex < 0 Then Return
 	
 	AppGlobalFunktionen.DBPut("Bezeichnung", lvwVereine.GetItem(selectedVereinIndex))
@@ -430,7 +430,7 @@ Private Sub SendHttpRequest(typ As String, method As String, url As String, payl
 				Msgbox2Async("Die Datenbank ist nicht erreichbar. Kein Problem! Das Programm arbeitet offline und synchronisiert sich später mit der Datenbank. Es ist jedoch nur die zuletzt verwendete Wertungsliste verfügbar!", "Internet-Verbindung nicht möglich!", "Offline nutzen", "", "", Null, True)
 				Wait For Msgbox_Result (res As Int)
 				If res = DialogResponse.POSITIVE Then
-					Uhrzeit.Enabled = False
+					SCREENOFF.Enabled = False
 					B4XPages.ShowPage("ScreenMain")
 				End If
 			Else
@@ -498,7 +498,7 @@ Private Sub HandleWebResponse(typ As String, reqUrl As String, responseContent A
 		Case "holeBezeichnung"
 			Dim bez As String = responseContent.Replace(QUOTE, "")
 			AppGlobalFunktionen.DBPut("Bezeichnung", bez)
-			Uhrzeit.Enabled = False
+			SCREENOFF.Enabled = False
 			B4XPages.ShowPage("ScreenMain")
 			
 		Case "UpdateErgebnisse"
@@ -597,13 +597,13 @@ End Sub
 ' 5. HILFSFUNKTIONEN (Timer, TinyDB-Ersatz, Geräte-Sperre, Tastatur)
 ' ==============================================================================
 Private Sub startTimer
-	Uhrzeit.Enabled = False
-	Uhrzeit.Interval = 1000 * 60
-	Uhrzeit.Enabled = True
+	SCREENOFF.Enabled = False
+	SCREENOFF.Interval = 1000 * 60
+	SCREENOFF.Enabled = True
 End Sub
 
-Private Sub Uhrzeit_Tick
-	Uhrzeit.Enabled = False
+Private Sub SCREENOFF_Tick
+	SCREENOFF.Enabled = False
 	B4XPages.ShowPage("ScreenSaver")
 End Sub
 

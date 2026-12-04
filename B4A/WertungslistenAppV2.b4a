@@ -79,7 +79,7 @@ Version=14.2
 	#VersionName: 
 	'SupportedOrientations possible values: unspecified, landscape or portrait.
 	#SupportedOrientations: portrait
-	#EdgeToEdgeOldDevices: True
+	'#EdgeToEdgeOldDevices: False
 #End Region
 
 #Region  Activity Attributes 

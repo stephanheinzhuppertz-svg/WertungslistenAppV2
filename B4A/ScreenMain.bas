@@ -62,7 +62,7 @@ Sub Class_Globals
 	Private webErgebnis As WebView
 	
 	' --- Nicht-sichtbare Komponenten & Hilfsvariablen ---
-	Private Uhrzeit As Timer
+	Private SCREENOFF As Timer
 	Private DBVerein As Map
 	Private DBFileName As String = "DBVerein.dat"
 	Private CurrentWebUrl As String = ""
@@ -84,6 +84,9 @@ Sub Class_Globals
 	Private lblShare As Label
 	Private lblDown As Label
 	
+	Private pnlFDJ As Panel
+	Private pnlErgebnis As Panel
+	
 End Sub
 
 Public Sub Initialize
@@ -95,7 +98,7 @@ Public Sub Initialize
 	Status.Initialize
 	spnItems.Initialize
 	LoadTinyDB
-	Uhrzeit.Initialize("Uhrzeit", 300000) ' 1000 * 300 ms
+	SCREENOFF.Initialize("SCREENOFF", 300000) ' 1000 * 300 ms
 	
 End Sub
 
@@ -106,6 +109,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Root = Root1
 	B4XPages.SetTitle(Me, "Wertungslisten-App by sthnet.de")
+	
+	Log(B4XPages.GetManager.GetTopPage.Id)
+	
 	'BuildUI
 	'B4XPage_Appear
 	
@@ -137,6 +143,13 @@ Private Sub B4XPage_Appear
 	'des ScreenMain-Screens wieder her.
 	Log("ScreenMain-B4XPage_Appear")
 	
+    'Zurück-Pfel im MainHeader ausblenden
+	B4XPages.GetManager.ActionBar.RunMethod("setDisplayHomeAsUpEnabled", Array(False))
+		
+	setzeHeaderfromDB
+	AppGlobalFunktionen.AktualisiereUrls
+	
+	
 End Sub
 	
 Private Sub B4XPage_CloseRequest As ResumableSub
@@ -144,7 +157,7 @@ Private Sub B4XPage_CloseRequest As ResumableSub
 	'bevor die Seite geschlossen wird.
 	Log("ScreenMain-B4XPage_CloseRequest")
 
-	Uhrzeit.Enabled = False
+	SCREENOFF.Enabled = False
 	Return True
 End Sub
 
@@ -156,12 +169,23 @@ Private Sub UpdateLayout
 	'der nachfolgenden Bereiche dynamisch an.
 	Log("ScreenMain-UpdateLayout")
 
+
 	svMain.Panel.Height = lstPlatzierungen.AsView.Top + lstPlatzierungen.AsView.Height + 20dip
 
 End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
 ' Header / Allgemeine UI
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
+Private Sub setzeHeaderfromDB
+	'Übernimmt die aktuell gespeicherten Vereins- und
+	'Veranstaltungsdaten in den Kopfbereich der Seite.
+	Log("Settings-setzeHeaderfromDB")
+
+	lblVerein.Text = AppGlobalFunktionen.DBGet("Bezeichnung", "- nicht gesetzt -")
+	lblVeranstaltung.Text = AppGlobalFunktionen.DBGet("VeranstaltungName", "- nicht gesetzt -")
+	lblDatum.Text = AppGlobalFunktionen.DBGet("VeranstaltungDatum", "- nicht gesetzt -")
+
+End Sub
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
 ' Wertungsbereich
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -553,12 +577,6 @@ Private Sub clear
 	tbxGramm.Text = "0"
 	tbxTeilnehmer.Text = ""
 	dochange = True
-End Sub
-
-Private Sub setzeHeaderfromDB
-	lblVerein.Text = DBGet("Bezeichnung", "- nicht gesetzt -")
-	lblVeranstaltung.Text = DBGet("VeranstaltungName", "- nicht gesetzt -")
-	lblDatum.Text = DBGet("VeranstaltungDatum", "- nicht gesetzt -")
 End Sub
 
 Private Sub changeURL
@@ -1047,8 +1065,8 @@ End Sub
 ' ==============================================================================
 ' 6. UI-EVENTS (Buttons, Spinner, Textfelder)
 ' ==============================================================================
-Private Sub btnSettings_Click
-	Uhrzeit.Enabled = False
+Private Sub lblSettings_Click
+	SCREENOFF.Enabled = False
 	OpenSettingsPage
 End Sub
 
@@ -1297,13 +1315,13 @@ End Sub
 ' 7. TIMER & TINYDB-ERSATZ
 ' ==============================================================================
 Private Sub startTimer
-	Uhrzeit.Enabled = False
-	Uhrzeit.Interval = 1000 * 300
-	Uhrzeit.Enabled = True
+	SCREENOFF.Enabled = False
+	SCREENOFF.Interval = 1000 * 300
+	SCREENOFF.Enabled = True
 End Sub
 
-Private Sub Uhrzeit_Tick
-	Uhrzeit.Enabled = False
+Private Sub SCREENOFF_Tick
+	SCREENOFF.Enabled = False
 	B4XPages.ShowPage("ScreenSaver")
 	ToastMessageShow("Timeout -> Wechsel zu ScreenSaver", False)
 End Sub
