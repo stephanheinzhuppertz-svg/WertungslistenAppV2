@@ -16,6 +16,6 @@ ModuleClosedNodes2=
 ModuleClosedNodes3=
 ModuleClosedNodes4=
 ModuleClosedNodes5=
-NavigationStack=ScreenMain,clear,560,0,ScreenMain,changeURL,560,0,ScreenMain,UpdateLayout,167,6,ScreenMain,setzeHeaderfromDB,171,0,Settings,B4XPage_Appear,137,0,ScreenMain,B4XPage_Appear,145,5,ScreenMain,BuildUI,219,0,AppGlobalFunktionen,DateUtils_ParseDate,291,0,Visueller Designer,ScreenMainContent.bal,-100,2,AppGlobalFunktionen,Process_Globals,37,0
+NavigationStack=ScreenMain,btnFDJeingabe_Click,1209,0,ScreenMain,btnFDJback_Click,1220,0,ScreenMain,btnFDJsave_Click,1226,0,ScreenMain,B4XPage_Appear,177,6,ScreenMain,BuildUI,501,0,ScreenMain,initialisiere,583,0,Settings,SCREENOFF_Tick,216,0,Settings,Class_Globals,61,0,AppGlobalFunktionen,Process_Globals,37,0,ScreenMain,Class_Globals,75,0
 SelectedBuild=0
 VisibleModules=1,3,5
