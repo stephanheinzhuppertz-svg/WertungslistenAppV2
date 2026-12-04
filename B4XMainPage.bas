@@ -58,6 +58,8 @@ Sub Class_Globals
 	' --- Nicht-sichtbare Komponenten ---
 	Private Uhrzeit As Timer
 	Private ion As Object ' Für ActivityResult (CONFIRM_DEVICE_CREDENTIAL)
+
+
 End Sub
 
 Public Sub Initialize

@@ -40,6 +40,11 @@ Sub Process_Globals
 	Public COLORGREY As Int = 0xFF888888
 	Public COLORLIGHTGREY As Int = 0xFFEEEEEE
 	Public COLORWHITE As Int = 0xFFFFFFFF
+	
+	' --------------------------------------------------
+	' Fonts
+	' --------------------------------------------------
+	Public FONTAWESOME As Typeface
 
 
 End Sub
@@ -50,6 +55,9 @@ Private Sub Initialisieren
 	'Die Initialisierung erfolgt nur einmal.
 
 	If MINITIALISIERT Then Return
+	
+	FONTAWESOME = Typeface.LoadFromAssets("fa-solid-900.ttf")
+	
 	LoadTinyDB
 	MINITIALISIERT = True
 
@@ -291,5 +299,8 @@ Public Sub DateUtils_ParseDate(DateString As String) As Long
 End Sub
 
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
-' 
+' Fonts
 '---------------------------------------------------------------------------------------------------------------------------------------------------------
+Sub InitFonts
+	FONTAWESOME = Typeface.LoadFromAssets("fa-solid-900.ttf")
+End Sub

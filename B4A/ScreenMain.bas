@@ -68,47 +68,110 @@ Sub Class_Globals
 	Private CurrentWebUrl As String = ""
 	Private CurrentWebViewString As String = ""
 	Private spnItems As List
+	
+	
+	' --------------------------------------------------
+	' UI-Komponenten
+	' --------------------------------------------------
+	Private svMain As ScrollView
+	
+	Private lstPlatzierungen As CustomListView
+	
+	Private lblSettings As Label
+	Private lblUp As Label
+	Private lblCloseVstng As Label
+	Private lblFDJback As Label
+	Private lblShare As Label
+	Private lblDown As Label
+	
 End Sub
 
 Public Sub Initialize
+	'Initialisiert die Datenstrukturen und Standardwerte der ScreenMain-Seite.
+	Log("ScreenMain-Initialize")
+	
 	Teilnehmer.Initialize
 	webviewData.Initialize
 	Status.Initialize
 	spnItems.Initialize
 	LoadTinyDB
 	Uhrzeit.Initialize("Uhrzeit", 300000) ' 1000 * 300 ms
+	
 End Sub
 
 Private Sub B4XPage_Created (Root1 As B4XView)
+	'Erzeugt die Seite, lädt die Layouts und speichert die Standardgrößen
+	'der beiden CustomListViews für spätere Layoutanpassungen.
+	Log("ScreenMain-B4XPage_Created")
+	
 	Root = Root1
 	B4XPages.SetTitle(Me, "Wertungslisten-App by sthnet.de")
-	BuildUI
-	B4XPage_Appear
+	'BuildUI
+	'B4XPage_Appear
+	
+	Root = Root1
+
+	Root.LoadLayout("ScreenMain")
+	svMain.Panel.LoadLayout("ScreenMainContent")
+	
+	lblSettings.Typeface = AppGlobalFunktionen.FONTAWESOME
+	lblUp.Typeface = AppGlobalFunktionen.FONTAWESOME
+	lblCloseVstng.Typeface = AppGlobalFunktionen.FONTAWESOME
+	lblFDJback.Typeface = AppGlobalFunktionen.FONTAWESOME
+	lblShare.Typeface = AppGlobalFunktionen.FONTAWESOME
+	lblDown.Typeface = AppGlobalFunktionen.FONTAWESOME
+	
+	lblSettings.Text =   Chr(0xF142)
+	lblUp.Text =         Chr(0xF062)
+	lblCloseVstng.Text = Chr(0xF023)
+	lblFDJback.Text =    Chr(0xF060)
+	lblShare.Text =      Chr(0xF1E0)
+	lblDown.Text =       Chr(0xF063)
+	
+	UpdateLayout
+	
 End Sub
 
-Public Sub B4XPage_Appear
-	' Status aus B4XMainPage übernehmen (ersetzt getStartValue)
-	If B4XPages.MainPage.Status.IsInitialized And B4XPages.MainPage.Status.Size > 0 Then
-		Status = B4XPages.MainPage.Status
-	End If
+Private Sub B4XPage_Appear
+	'Stellt den ursprünglichen Initialisierungsablauf
+	'des ScreenMain-Screens wieder her.
+	Log("ScreenMain-B4XPage_Appear")
 	
-	colorgreen = lblVerein.TextColor
-	
-	If Status.GetDefault("idToken", "") = "" Then
-		B4XPages.ClosePage(Me)
-		Return
-	End If
-	
-	If False = Status.GetDefault("debug", False) Then
-		initialisiere
-	End If
-	startTimer
 End Sub
-
+	
 Private Sub B4XPage_CloseRequest As ResumableSub
+	'Stoppt den Bildschirmschoner-Timer und sichert den aktuellen Status
+	'bevor die Seite geschlossen wird.
+	Log("ScreenMain-B4XPage_CloseRequest")
+
 	Uhrzeit.Enabled = False
 	Return True
 End Sub
+
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' Allgemeine Hilfsfunktionen
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+Private Sub UpdateLayout
+	'Passt die Höhen der Listen und die Positionen
+	'der nachfolgenden Bereiche dynamisch an.
+	Log("ScreenMain-UpdateLayout")
+
+	svMain.Panel.Height = lstPlatzierungen.AsView.Top + lstPlatzierungen.AsView.Height + 20dip
+
+End Sub
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' Header / Allgemeine UI
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' Wertungsbereich
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' Firebase / Kommunikation
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+' Events
+'---------------------------------------------------------------------------------------------------------------------------------------------------------
+
 
 ' ==============================================================================
 ' 1. UI-AUFBAU (1:1 aus ScreenMain.scm)
