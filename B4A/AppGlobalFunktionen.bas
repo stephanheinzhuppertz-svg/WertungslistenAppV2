@@ -29,6 +29,8 @@ Sub Process_Globals
 	Public URLVERANSTALTUNGEN As String
 	Public URLTEILNEHMER As String
 	Public URLERGEBNISSE As String
+	Public URLTEST As String
+	Public URLFDJ As String
 	
 	' --------------------------------------------------
 	' Farben
@@ -222,6 +224,8 @@ Public Sub AktualisiereUrls
 	Dim vereinsid As String = _
         DBGet("VereinsID", "[...]")
 
+	URLTEST = "https://console.firebase.google.com"
+
 	URLVERANSTALTUNGEN = _
         "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
         vereinsid & _
@@ -236,6 +240,11 @@ Public Sub AktualisiereUrls
         "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
         vereinsid & _
         "/Ergebnisse"
+
+	URLFDJ = _
+        "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/" & _
+        vereinsid & _
+        "/Ergebnisse/fdj[xxxx]"
 
 End Sub
 

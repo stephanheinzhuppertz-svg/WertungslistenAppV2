@@ -21,20 +21,19 @@ Sub Class_Globals
 	Private PLATZSELECTED As Int = 1
 	Private ADDTLN As Boolean = False
 	Private VSTNGGESCHLOSSEN As Boolean = False
-	
-	
+		
 	
 	' --- Globale Variablen (aus ScreenMain.bky) ---
-	Public URLtest As String = "https://console.firebase.google.com"
+	'Public URLtest As String = "https://console.firebase.google.com"
 	Public Teilnehmer As List
-	Public URLveranstaltungen As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Veranstaltungen/"
+	'Public URLveranstaltungen As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Veranstaltungen/"
 
-	Public URLteilnehmer As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Teilnehmer"
+	'Public URLteilnehmer As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Teilnehmer"
 	Public webviewData As List
-	Public URLErgebnisse As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Ergebnisse/"
-	Public URLfdj As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Ergebnisse/fdj[xxxx]"
+	'Public URLErgebnisse As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Ergebnisse/"
+	'Public URLfdj As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/Ergebnisse/fdj[xxxx]"
 	Public SelectNewRow As Int = 0
-	Public URLlastChange As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/LastChange"
+	'Public URLlastChange As String = "https://wertungslisten-app-default-rtdb.europe-west1.firebasedatabase.app/Vereine/[...]/LastChange"
 
 
 	Public Status As Map
@@ -48,18 +47,16 @@ Sub Class_Globals
 	'Private btnCloseVstng As Button
 	'Private btnUp As Button
 
-	Private tbxTeilnehmer As EditText
-	Private lsvName As ListView
+	'Private lsvName As ListView
 	
-	Private vaErgEingabe As Panel
-	Private btnFDJeingabe As Button
-	Private tbxGramm As EditText
-	Private btnSpeichern As Button
+	'Private vaErgEingabe As Panel
+	'Private btnFDJeingabe As Button
+
 	
 	'Private vaFDJ As Panel
 	'Private btnFDJback As Button
-	Private tbxFDJgewicht As EditText
-	Private btnFDJsave As Button
+	'Private tbxFDJgewicht As EditText
+	'Private btnFDJsave As Button
 	
 	'Private haDown As Panel
 	'Private btnShare As Button
@@ -81,26 +78,36 @@ Sub Class_Globals
 	Private svMain As ScrollView
 	
 	Private lstPlatzierungen As CustomListView
+	Private lsvName As CustomListView
 	
 	Private lblSettings As Label
 	Private lblVerein As Label
 	Private lblVeranstaltung As Label
 	Private lblDatum As Label
 
-	Private lblMinus As Label
 	Private spnPlatz As Spinner
-	Private lblPlus As Label
 	
 	Private pnlFDJ As Panel
 	Private pnlErgebnis As Panel
 	Private pnlMain As Panel
+	Private pnlMainEingabe As Panel
 
 	Private lblUp As Label
 	Private lblCloseVstng As Label
 	Private lblFDJback As Label
 	Private lblShare As Label
 	Private lblDown As Label
-
+	
+	Private btnFDJ As Button 
+	Private btnFDJSpeichern As Button
+	Private btnMinus As Button
+	Private btnPlus As Button
+	Private btnSpeichern As Button
+	
+	Private tbxFDJGramm As EditText
+	Private tbxTeilnehmer As EditText
+	Private tbxGramm As EditText
+	
 	' --------------------------------------------------
 	' Timer für Screen-Saver
 	' --------------------------------------------------
@@ -113,12 +120,14 @@ Public Sub Initialize
 	Log("ScreenMain-Initialize")
 	
 	Teilnehmer.Initialize
+	spnItems.Initialize
 '	webviewData.Initialize
 '	Status.Initialize
 '	spnItems.Initialize
 '	LoadTinyDB
 	
 	SCREENOFF.Initialize("SCREENOFF", 300000) ' 1000 * 300 ms
+
 	
 End Sub
 
@@ -168,9 +177,7 @@ Private Sub B4XPage_Appear
 		
 	' siehe initialisiere -> todo, hier bin ich dran
 	
-	'!!! lsvName fehlt !!!!
-	'!!! vaErgEingabe fehlt !!!
-	
+	'pnlMainEingabe = pnlMainEingabe
 	'haDown = pnlErgebnis
 	'vaEingabe = pnlMain
 	'vaFDJ = pnlFDJ
@@ -183,12 +190,29 @@ Private Sub B4XPage_Appear
 	
 	pnlErgebnis.Visible = False
 	pnlMain.Visible = True
-	vaErgEingabe.Visible = True
+	pnlMainEingabe.Visible = True
 	pnlFDJ.Visible = False
-	UpdateLayoutPositions
+	
+	lsvName.Clear
+	lsvName.AsView.Visible = False
+	
+	
+	'UpdateLayoutPositions
 	
 	setzeHeaderfromDB
 	AppGlobalFunktionen.AktualisiereUrls
+	
+	spnPlatz.Clear
+	spnItems.Clear
+
+	Dim anzahl As Int = AppGlobalFunktionen.DBGet("VeranstaltungAnzahl", AppGlobalFunktionen.DBGet("Teilnehmerzahl", "1"))
+	For i = 1 To anzahl
+		spnPlatz.Add(i)
+		spnItems.Add(i)
+	Next
+	
+	UpdateLayout
+	
 	
 End Sub
 	
@@ -209,6 +233,15 @@ Private Sub UpdateLayout
 	'der nachfolgenden Bereiche dynamisch an.
 	Log("ScreenMain-UpdateLayout")
 
+    Dim delta As Int = 0
+	If Not (lsvName.AsView.Visible) Then 
+		delta = lsvName.AsView.height
+		pnlMain.Height = pnlMain.Height - delta
+		pnlMainEingabe.Top = pnlMainEingabe.Top - delta
+	End If
+	
+	
+	
 	svMain.Panel.Height = lstPlatzierungen.AsView.Top + lstPlatzierungen.AsView.Height + 20dip
 
 End Sub
@@ -260,7 +293,7 @@ Private Sub clear
 	
 	DOCHANGE = False
 	lsvName.Clear
-	lsvName.Visible = False
+	lsvName.AsView.Visible = False
 	tbxGramm.Text = "0"
 	tbxTeilnehmer.Text = ""
 	DOCHANGE = True
@@ -372,12 +405,12 @@ Private Sub BuildUI
 '	Dim centerBlockW As Int = 270dip
 '	Dim startX As Int = (100%x - centerBlockW) / 2
 	
-'	lblMinus.Initialize("lblminus")
-'	lblMinus.Text = "-"
-'	lblMinus.TextSize = 26
-'	lblMinus.Typeface = Typeface.DEFAULT_BOLD
-'	lblMinus.TextColor = 0xFF16AA16
-'	vaEingabe.AddView(lblMinus, startX, 45dip, 60dip, 55dip)
+'	btnMinus.Initialize("btnMinus")
+'	btnMinus.Text = "-"
+'	btnMinus.TextSize = 26
+'	btnMinus.Typeface = Typeface.DEFAULT_BOLD
+'	btnMinus.TextColor = 0xFF16AA16
+'	vaEingabe.AddView(btnMinus, startX, 45dip, 60dip, 55dip)
 	
 '	spnPlatz.Initialize("spnPlatz")
 '	spnPlatz.TextSize = 28
@@ -386,12 +419,12 @@ Private Sub BuildUI
 '	spnPlatz.DropdownTextColor = 0xFF16AA16
 '	vaEingabe.AddView(spnPlatz, startX + 60dip, 45dip, 150dip, 55dip)
 	
-'	lblPlus.Initialize("lblplus")
-'	lblPlus.Text = "+"
-'	lblPlus.TextSize = 26
-'	lblPlus.Typeface = Typeface.DEFAULT_BOLD
-'	lblPlus.TextColor = 0xFF16AA16
-'	vaEingabe.AddView(lblPlus, startX + 210dip, 45dip, 60dip, 55dip)
+'	btnPlus.Initialize("btnPlus")
+'	btnPlus.Text = "+"
+'	btnPlus.TextSize = 26
+'	btnPlus.Typeface = Typeface.DEFAULT_BOLD
+'	btnPlus.TextColor = 0xFF16AA16
+'	vaEingabe.AddView(btnPlus, startX + 210dip, 45dip, 60dip, 55dip)
 	
 	' Teilnehmer-Eingabe
 '	Dim Label6 As Label
@@ -412,8 +445,8 @@ Private Sub BuildUI
 '	vaEingabe.AddView(tbxTeilnehmer, 10%x, 136dip, 80%x, 46dip)
 	
 	' --- Ergebnis-Eingabe Sub-Panel (vaErgEingabe) ---
-	vaErgEingabe.Initialize("")
-	vaErgEingabe.Color = 0xFFEEFFEE
+'	vaErgEingabe.Initialize("")
+'	vaErgEingabe.Color = 0xFFEEFFEE
 '	vaEingabe.AddView(vaErgEingabe, 0, 186dip, 100%x, 154dip)
 	
 '	btnFDJeingabe.Initialize("btnFDJeingabe")
@@ -540,12 +573,12 @@ Private Sub BuildUI
 	Root.AddView(webErgebnis, 0, 425dip, 100%x, 100%y - 425dip)
 	
 	' --- Autocomplete-Liste (lsvName) schwebend über der Eingabe ---
-	lsvName.Initialize("lsvName")
-	lsvName.Color = 0xFFEFEFEF
-	lsvName.SingleLineLayout.Label.TextColor = 0xFF3333FF
-	lsvName.SingleLineLayout.Label.TextSize = 16
-	lsvName.Visible = False
-	Root.AddView(lsvName, 10%x, 262dip, 80%x, 150dip)
+'	lsvName.Initialize("lsvName")
+'	lsvName.Color = 0xFFEFEFEF
+'	lsvName.SingleLineLayout.Label.TextColor = 0xFF3333FF
+'	lsvName.SingleLineLayout.Label.TextSize = 16
+'	lsvName.Visible = False
+'	Root.AddView(lsvName, 10%x, 262dip, 80%x, 150dip)
 End Sub
 
 Private Sub SetButtonImageSafe(btn As Button, fileName As String, fallbackText As String)
@@ -589,12 +622,12 @@ Private Sub initialisiere
 	
 	pnlErgebnis.Visible = False
 	pnlMain.Visible = True
-	vaErgEingabe.Visible = True
+	pnlMainEingabe.Visible = True
 	pnlFDJ.Visible = False
 	UpdateLayoutPositions
 	
 	lsvName.Clear
-	lsvName.Visible = False
+	lsvName.AsView.Visible = False
 	lblCloseVstng.Enabled = True
 	SetButtonImageSafe(lblCloseVstng, "close.png", "🔒")
 	
@@ -627,30 +660,30 @@ Private Sub initialisiere
 End Sub
 
 Private Sub UpdateLayoutPositions
-	If pnlMain.Visible Then
-		webErgebnis.Top = 425dip
-		webErgebnis.Height = 100%y - 425dip
-	Else
-		webErgebnis.Top = 126dip
-		webErgebnis.Height = 100%y - 126dip
-	End If
+'	If pnlMain.Visible Then
+'		webErgebnis.Top = 425dip
+'		webErgebnis.Height = 100%y - 425dip
+'	Else
+'		webErgebnis.Top = 126dip
+'		webErgebnis.Height = 100%y - 126dip
+'	End If
 End Sub
 
 Private Sub disableEingabe
     ' gesehen
 	AppGlobalFunktionen.EditTextEnabled(tbxTeilnehmer, False)
-	btnFDJeingabe.Enabled = False
-	btnFDJeingabe.TextColor = AppGlobalFunktionen.colorgrey
-	lblMinus.Enabled = False
-	lblMinus.TextColor = AppGlobalFunktionen.colorgrey
-	lblPlus.Enabled = False
-	lblPlus.TextColor = AppGlobalFunktionen.colorgrey
+	btnFDJ.Enabled = False
+	btnFDJ.TextColor = AppGlobalFunktionen.colorgrey
+	btnMinus.Enabled = False
+	btnMinus.TextColor = AppGlobalFunktionen.colorgrey
+	btnPlus.Enabled = False
+	btnPlus.TextColor = AppGlobalFunktionen.colorgrey
 	tbxGramm.Enabled = False
 	btnSpeichern.Enabled = False
 	btnSpeichern.TextColor = AppGlobalFunktionen.colorgrey
-	tbxFDJgewicht.Enabled = False
-	btnFDJsave.Enabled = False
-	btnFDJsave.TextColor = AppGlobalFunktionen.colorgrey
+	tbxFDJGramm.Enabled = False
+	btnFDJSpeichern.Enabled = False
+	btnFDJSpeichern.TextColor = AppGlobalFunktionen.colorgrey
 	lblCloseVstng.Enabled = False
 	spnPlatz.Enabled = False
 End Sub
@@ -668,7 +701,7 @@ End Sub
 Private Sub setzePlatz(pid As Int)
 	DOCHANGE = False
 	lsvName.Clear
-	lsvName.Visible = False
+	lsvName.AsView.Visible = False
 	
 	' B4A Listen sind 0-basiert (App Inventor: pid*4 + 2 -> B4A: pid*4 + 1)
 	Dim baseIdx As Int = pid * 4
@@ -688,17 +721,17 @@ Private Sub setzePlatz(pid As Int)
 	spnPlatz.Enabled = True
 	
 	If tbxTeilnehmer.Text.Trim <> "" Then
-		btnFDJeingabe.Enabled = True
-		btnFDJeingabe.TextColor = AppGlobalFunktionen.COLORGREEN
+		btnFDJ.Enabled = True
+		btnFDJ.TextColor = AppGlobalFunktionen.COLORGREEN
 	End If
 	If pid > 1 Then
-		lblMinus.Enabled = True
-		lblMinus.TextColor = AppGlobalFunktionen.COLORGREEN
+		btnMinus.Enabled = True
+		btnMinus.TextColor = AppGlobalFunktionen.COLORGREEN
 	End If
 	Dim maxAnzahl As Int = AppGlobalFunktionen.DBGet("VeranstaltungAnzahl", "25")
 	If pid < maxAnzahl Then
-		lblPlus.Enabled = True
-		lblPlus.TextColor = AppGlobalFunktionen.COLORGREEN
+		btnPlus.Enabled = True
+		btnPlus.TextColor = AppGlobalFunktionen.COLORGREEN
 	End If
 	If False = Status.GetDefault("ProgOffline", True) Then
 		lblCloseVstng.Enabled = True
@@ -829,13 +862,13 @@ Private Sub holeWertungsliste
 	
 	Dim verDatum As String = AppGlobalFunktionen.DBGet("VeranstaltungDatum", AppGlobalFunktionen.DateUtils_FormatCustom(DateTime.Now, "dd.MM.yyyy"))
 	Dim key() As String = Regex.Split("\.", verDatum)
-	CurrentWebUrl = URLErgebnisse & "e" & key(2) & key(1) & key(0) & ".json?auth=" & Status.GetDefault("idToken", "")
+	CurrentWebUrl = AppGlobalFunktionen.URLERGEBNISSE & "e" & key(2) & key(1) & key(0) & ".json?auth=" & Status.GetDefault("idToken", "")
 	GetWeb
 End Sub
 
 Private Sub holeTLN
 	DBDATENTYP = "Teilnehmer"
-	CurrentWebUrl = URLteilnehmer & ".json?auth=" & Status.GetDefault("idToken", "")
+	CurrentWebUrl = AppGlobalFunktionen.URLTEILNEHMER & ".json?auth=" & Status.GetDefault("idToken", "")
 	GetWeb
 End Sub
 
@@ -843,7 +876,7 @@ Private Sub holeFDJ
 	DBDATENTYP = "FDJ"
 	Dim verDatum As String = AppGlobalFunktionen.DBGet("VeranstaltungDatum", "00.00.0000")
 	Dim parts() As String = Regex.Split("\.", verDatum)
-	CurrentWebUrl = URLfdj.Replace("[xxxx]", parts(2)) & ".json?auth=" & Status.GetDefault("idToken", "")
+	CurrentWebUrl = AppGlobalFunktionen.URLfdj.Replace("[xxxx]", parts(2)) & ".json?auth=" & Status.GetDefault("idToken", "")
 	GetWeb
 End Sub
 
@@ -867,7 +900,7 @@ Private Sub saveWertungsliste(saveTyp As String)
 	DBDATENTYP = saveTyp
 	Dim verDatum As String = AppGlobalFunktionen.DBGet("VeranstaltungDatum", AppGlobalFunktionen.DateUtils_FormatCustom(DateTime.Now, "dd.MM.yyyy"))
 	Dim key() As String = Regex.Split("\.", verDatum)
-	CurrentWebUrl = URLErgebnisse & "e" & key(2) & key(1) & key(0) & ".json?auth=" & Status.GetDefault("idToken", "")
+	CurrentWebUrl = AppGlobalFunktionen.URLERGEBNISSE & "e" & key(2) & key(1) & key(0) & ".json?auth=" & Status.GetDefault("idToken", "")
 	
 	Dim body As Map
 	body.Initialize
@@ -900,7 +933,7 @@ Private Sub saveFDJ
 	DBDATENTYP = "FDJ"
 	Dim verDatum As String = AppGlobalFunktionen.DBGet("VeranstaltungDatum", "00.00.0000")
 	Dim parts() As String = Regex.Split("\.", verDatum)
-	CurrentWebUrl = URLfdj.Replace("[xxxx]", parts(2)) & ".json?auth=" & Status.GetDefault("idToken", "")
+	CurrentWebUrl = AppGlobalFunktionen.URLfdj.Replace("[xxxx]", parts(2)) & ".json?auth=" & Status.GetDefault("idToken", "")
 	
 	Dim body As Map = CreateMap( _
 		"Gewicht": AppGlobalFunktionen.DBGet("FDJGewicht", "0"), _
@@ -917,11 +950,11 @@ Private Sub closeVstng(table As String)
 		DBDATENTYP = "ErgClosed"
 		Dim verDatum As String = AppGlobalFunktionen.DBGet("VeranstaltungDatum", AppGlobalFunktionen.DateUtils_FormatCustom(DateTime.Now, "dd.MM.yyyy"))
 		Dim key() As String = Regex.Split("\.", verDatum)
-		CurrentWebUrl = URLErgebnisse & "/e" & key(2) & key(1) & key(0) & ".json?auth=" & Status.GetDefault("idToken", "")
+		CurrentWebUrl = AppGlobalFunktionen.URLERGEBNISSE & "/e" & key(2) & key(1) & key(0) & ".json?auth=" & Status.GetDefault("idToken", "")
 	Else
 		DBDATENTYP = "VSTNGclosed"
 		Dim keyStr As String = AppGlobalFunktionen.DBGet("VeranstaltungID", "v0")
-		CurrentWebUrl = URLveranstaltungen & "/" & keyStr & ".json?auth=" & Status.GetDefault("idToken", "")
+		CurrentWebUrl = AppGlobalFunktionen.URLveranstaltungen & "/" & keyStr & ".json?auth=" & Status.GetDefault("idToken", "")
 	End If
 	
 	Dim body As Map = CreateMap("Status": "geschlossen")
@@ -944,7 +977,7 @@ Private Sub addTeilnehmer
 		TLNLASTID = DBkey
 		
 		Dim tln As Map = CreateMap("Name": tName)
-		CurrentWebUrl = URLteilnehmer & "/" & DBkey & ".json?auth=" & Status.GetDefault("idToken", "")
+		CurrentWebUrl = AppGlobalFunktionen.URLTEILNEHMER & "/" & DBkey & ".json?auth=" & Status.GetDefault("idToken", "")
 		DBDATENTYP = "addTLN"
 		
 		Dim jg As JSONGenerator
@@ -1171,7 +1204,7 @@ Private Sub spnPlatz_ItemClick (Position As Int, Value As Object)
 	startTimer
 End Sub
 
-Private Sub lblminus_Click
+Private Sub btnMinus_Click
 	If PLATZSELECTED > 1 Then
 		If btnSpeichern.Enabled Then speichern
 		SelectNewRow = PLATZSELECTED - 1
@@ -1182,7 +1215,7 @@ Private Sub lblminus_Click
 	startTimer
 End Sub
 
-Private Sub lblplus_Click
+Private Sub btnPlus_Click
 	Dim maxAnzahl As Int = AppGlobalFunktionen.DBGet("VeranstaltungAnzahl", "25")
 	If PLATZSELECTED < maxAnzahl Then
 		If btnSpeichern.Enabled Then speichern
@@ -1214,33 +1247,33 @@ Private Sub lblShare_Click
 	startTimer
 End Sub
 
-Private Sub btnFDJeingabe_Click
-	vaErgEingabe.Visible = False
+Private Sub btnFDJ_Click
+	pnlMainEingabe.Visible = False
 	pnlFDJ.Visible = True
-	tbxFDJgewicht.Enabled = True
-	btnFDJsave.Enabled = False
-	btnFDJsave.TextColor = AppGlobalFunktionen.colorgrey
-	tbxFDJgewicht.SelectionStart = tbxFDJgewicht.Text.Length
-	tbxFDJgewicht.RequestFocus
+	tbxFDJGramm.Enabled = True
+	btnFDJSpeichern.Enabled = False
+	btnFDJSpeichern.TextColor = AppGlobalFunktionen.colorgrey
+	tbxFDJGramm.SelectionStart = tbxFDJGramm.Text.Length
+	tbxFDJGramm.RequestFocus
 	startTimer
 End Sub
 
 Private Sub btnFDJback_Click
-	vaErgEingabe.Visible = True
+	pnlMainEingabe.Visible = True
 	pnlFDJ.Visible = False
 	startTimer
 End Sub
 
-Private Sub btnFDJsave_Click
-	vaErgEingabe.Visible = True
+Private Sub btnFDJSpeichern_Click
+	pnlMainEingabe.Visible = True
 	pnlFDJ.Visible = False
-	tbxFDJgewicht.Enabled = False
-	btnFDJsave.Enabled = False
+	tbxFDJGramm.Enabled = False
+	btnFDJSpeichern.Enabled = False
 	HideKeyboard
 	
-	RunJS("setzeFDJ(" & QUOTE & tbxFDJgewicht.Text & QUOTE & "," & QUOTE & tbxTeilnehmer.Text & QUOTE & ");")
+	RunJS("setzeFDJ(" & QUOTE & tbxFDJGramm.Text & QUOTE & "," & QUOTE & tbxTeilnehmer.Text & QUOTE & ");")
 	AppGlobalFunktionen.DBPut("FDJTeilnehmer", tbxTeilnehmer.Text)
-	AppGlobalFunktionen.DBPut("FDJGewicht", tbxFDJgewicht.Text)
+	AppGlobalFunktionen.DBPut("FDJGewicht", tbxFDJGramm.Text)
 	saveFDJ
 	startTimer
 End Sub
@@ -1249,9 +1282,9 @@ End Sub
 Private Sub tbxTeilnehmer_FocusChanged (HasFocus As Boolean)
 	If HasFocus Then
 		tbxTeilnehmer.SelectionStart = tbxTeilnehmer.Text.Length
-		lsvName.Visible = False
+		lsvName.AsView.Visible = False
 	Else
-		lsvName.Visible = False
+		lsvName.AsView.Visible = False
 		HideKeyboard
 	End If
 End Sub
@@ -1307,15 +1340,16 @@ Private Sub tbxTeilnehmer_TextChanged (Old As String, New As String)
 		lsvName.Clear
 		If lsvItems.Size >= 1 Then
 			For Each item As String In lsvItems
-				lsvName.AddSingleLine(item)
+				'lsvName.AddSingleLine(item)
+				'ToDo
 			Next
-			lsvName.Visible = True
+			lsvName.AsView.Visible = True
 		Else
-			lsvName.Visible = False
+			lsvName.AsView.Visible = False
 		End If
 	Else
 		lsvName.Clear
-		lsvName.Visible = False
+		lsvName.AsView.Visible = False
 		btnSpeichern.Enabled = False
 		btnSpeichern.TextColor = AppGlobalFunktionen.colorgrey
 	End If
@@ -1329,7 +1363,7 @@ Private Sub lsvName_ItemClick (Position As Int, Value As Object)
 	DOCHANGE = False
 	tbxTeilnehmer.Text = Value
 	DOCHANGE = True
-	lsvName.Visible = False
+	lsvName.AsView.Visible = False
 	btnSpeichern.Enabled = True
 	btnSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
 	startTimer
@@ -1359,24 +1393,24 @@ Private Sub tbxGramm_TextChanged (Old As String, New As String)
 	startTimer
 End Sub
 
-Private Sub tbxFDJgewicht_FocusChanged (HasFocus As Boolean)
+Private Sub tbxFDJGramm_FocusChanged (HasFocus As Boolean)
 	If HasFocus Then
-		tbxFDJgewicht.SelectionStart = tbxFDJgewicht.Text.Length
+		tbxFDJGramm.SelectionStart = tbxFDJGramm.Text.Length
 	Else
 		HideKeyboard
 	End If
 End Sub
 
-Private Sub tbxFDJgewicht_TextChanged (Old As String, New As String)
+Private Sub tbxFDJGramm_TextChanged (Old As String, New As String)
 	If DOCHANGE Then
 		DOCHANGE = False
-		If IsNumber(tbxFDJgewicht.Text) Then
-			Dim val As Int = Abs(tbxFDJgewicht.Text)
-			tbxFDJgewicht.Text = val
-			btnFDJsave.Enabled = True
-			btnFDJsave.TextColor = AppGlobalFunktionen.COLORGREEN
+		If IsNumber(tbxFDJGramm.Text) Then
+			Dim val As Int = Abs(tbxFDJGramm.Text)
+			tbxFDJGramm.Text = val
+			btnFDJSpeichern.Enabled = True
+			btnFDJSpeichern.TextColor = AppGlobalFunktionen.COLORGREEN
 		End If
-		tbxFDJgewicht.SelectionStart = tbxFDJgewicht.Text.Length
+		tbxFDJGramm.SelectionStart = tbxFDJGramm.Text.Length
 		DOCHANGE = True
 	End If
 	startTimer
